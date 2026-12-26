@@ -22,6 +22,7 @@ import { seizureApi, befindenApi, Befinden, Seizure } from "@/lib/api";
 import { useBreakpoint } from "@/lib/hooks/useBreakpoint";
 import { toastService } from "@/components/ui";
 import { useRoleText } from "@/lib/hooks/useRoleText";
+import { storedToChartValue } from "@/lib/befindenScales";
 
 // Vordefinierte Signale aus der Befinden-Seite (Kern + Optional)
 const knownSignals = [
@@ -143,8 +144,8 @@ function formatRating(value: number): string {
 
 function ratingToY(rating: number): number {
   const plotH = CHART_H - CHART_PAD.t - CHART_PAD.b;
-  const clamped = Math.min(10, Math.max(1, rating));
-  return CHART_PAD.t + ((10 - clamped) / 9) * plotH;
+  const clamped = Math.min(5, Math.max(1, rating));
+  return CHART_PAD.t + ((5 - clamped) / 4) * plotH;
 }
 
 function dayToX(index: number, total: number): number {
@@ -321,7 +322,7 @@ export default function VerlaufPage() {
         if (!dayMap[dateStr]) {
           dayMap[dateStr] = [];
         }
-        dayMap[dateStr].push(item.rating);
+        dayMap[dateStr].push(storedToChartValue(item.rating, selectedSignal));
       }
     });
 
@@ -343,7 +344,7 @@ export default function VerlaufPage() {
   }
 
   const MIN_SEIZURES_FOR_INSIGHT = 15;
-  const MIN_EFFECT_THRESHOLD = 1.0;
+  const MIN_EFFECT_THRESHOLD = 0.5;
 
   // Insights: nur bei ≥20 Anfällen und statistisch relevanter Differenz
   const insights = useMemo(() => {
@@ -391,7 +392,7 @@ export default function VerlaufPage() {
       const avgVal = avg(values);
       const diff = avgVal - avgOverall;
       if (Math.abs(diff) < MIN_EFFECT_THRESHOLD) return;
-      const strength = Math.abs(diff) > 2.0 ? "strong" : Math.abs(diff) > 1.5 ? "moderate" : "weak";
+      const strength = Math.abs(diff) > 1.0 ? "strong" : Math.abs(diff) > 0.75 ? "moderate" : "weak";
       insightsList.push({
         type,
         text: type === "on"
@@ -558,7 +559,7 @@ export default function VerlaufPage() {
       const dateStr = format(parseISO(item.date), "yyyy-MM-dd");
       if (item.rating !== null && item.rating !== undefined) {
         if (!dayMap[dateStr]) dayMap[dateStr] = [];
-        dayMap[dateStr].push(item.rating);
+        dayMap[dateStr].push(storedToChartValue(item.rating, symptomId));
       }
     });
     const signalByDay: Record<string, number> = {};
@@ -1264,7 +1265,7 @@ export default function VerlaufPage() {
                     <span className="h-2 w-2 rounded-full bg-[#63465E]" />
                     Anfallstag
                   </span>
-                  <span>Skala 1–10</span>
+                  <span>Skala 1–5</span>
                 </div>
 
                 {chartPoints.length === 0 ? (
@@ -1279,7 +1280,7 @@ export default function VerlaufPage() {
                       role="img"
                       aria-label={`${selectedSignalLabel} im Vergleich mit Anfallstagen`}
                     >
-                      {[1, 5, 10].map((tick) => {
+                      {[1, 3, 5].map((tick) => {
                         const y = ratingToY(tick);
                         return (
                           <g key={tick}>

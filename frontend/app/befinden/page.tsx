@@ -9,6 +9,14 @@ import { befindenApi, journalApi, seizureApi, Befinden } from "@/lib/api";
 import { toastService } from "@/components/ui";
 import { Calendar } from "@/components/ui/Calendar";
 import { useRoleText } from "@/lib/hooks/useRoleText";
+import {
+  formatStoredRating,
+  getScaleKind,
+  getScaleLabels,
+  levelToStored,
+  storedToLevel,
+  type ScaleKind,
+} from "@/lib/befindenScales";
 
 type TimeOfDay = "morning" | "noon" | "evening";
 type TimeSlotId = TimeOfDay | 'allDay';
@@ -45,20 +53,12 @@ const optionalItems = [
   { id: "malaise", label: "Krankheitsgefühl" },
 ];
 
-// Beschreibung für Skalenwerte
-const getScaleDescription = (value: number): string => {
-  if (value <= 2) return "kaum spürbar";
-  if (value <= 4) return "leicht spürbar";
-  if (value <= 6) return "deutlich spürbar";
-  if (value <= 8) return "sehr präsent";
-  return "überwältigend";
-};
-
 // Eigene Symptome (vom Nutzer erstellt)
 type CustomSymptom = {
   id: string;
   label: string;
   createdAt: string;
+  scale?: ScaleKind;
 };
 
 const BEFINDEN_CARD = {
@@ -96,8 +96,10 @@ export default function BefindenPage() {
   
   // Eigene Symptome
   const [customSymptoms, setCustomSymptoms] = useState<CustomSymptom[]>([]);
+  const [customSymptomsLoaded, setCustomSymptomsLoaded] = useState(false);
   const [showAddCustomSymptom, setShowAddCustomSymptom] = useState(false);
   const [newCustomSymptomName, setNewCustomSymptomName] = useState("");
+  const [newCustomSymptomScale, setNewCustomSymptomScale] = useState<ScaleKind>("complaint");
   const newSymptomInputRef = useRef<HTMLInputElement>(null);
   // Beobachtungs-Items (werden zu Kern-Items hinzugefügt)
   const [observationItems, setObservationItems] = useState<CustomSymptom[]>([]);
@@ -107,7 +109,7 @@ export default function BefindenPage() {
 
   // Alle verfügbaren Items (Kern + Beobachtungen + Optional + Custom)
   const allItems = useMemo(() => {
-    const items: Array<{ id: string; label: string; type: 'core' | 'optional' | 'custom' | 'observation' }> = [];
+    const items: Array<{ id: string; label: string; type: 'core' | 'optional' | 'custom' | 'observation'; scale?: ScaleKind }> = [];
     
     items.push(...coreItems.map(item => ({ ...item, type: 'core' as const })));
     items.push(...observationItems.map(item => ({ ...item, type: 'observation' as const })));
@@ -127,6 +129,7 @@ export default function BefindenPage() {
         console.error('Fehler beim Laden der eigenen Symptome:', e);
       }
     }
+    setCustomSymptomsLoaded(true);
     
     const storedObservations = localStorage.getItem('observationItems');
     if (storedObservations) {
@@ -140,10 +143,9 @@ export default function BefindenPage() {
 
   // Speichere eigene Symptome in localStorage
   useEffect(() => {
-    if (customSymptoms.length > 0) {
-      localStorage.setItem('customSymptoms', JSON.stringify(customSymptoms));
-    }
-  }, [customSymptoms]);
+    if (!customSymptomsLoaded) return;
+    localStorage.setItem('customSymptoms', JSON.stringify(customSymptoms));
+  }, [customSymptoms, customSymptomsLoaded]);
 
   // Speichere Beobachtungs-Items in localStorage
   useEffect(() => {
@@ -553,6 +555,9 @@ export default function BefindenPage() {
     }
   };
 
+  const getCustomScale = (itemId: string): ScaleKind | undefined =>
+    customSymptoms.find((item) => item.id === itemId)?.scale;
+
   const getRatingTextClass = (rating: number, isEditingSaved: boolean = false): string => {
     if (isEditingSaved) return ''; // use inline style for bewertet value
     if (rating <= 4) return 'text-[#302831]';
@@ -618,53 +623,66 @@ export default function BefindenPage() {
     
     const key = isAllDay ? `${itemId}:allDay` : `${itemId}:${timeOfDay}`;
     const isSaving = saving[key];
+    const scaleKind = getScaleKind(itemId, getCustomScale(itemId));
+    const scaleLabels = getScaleLabels(itemId, getCustomScale(itemId));
+    const selectedLevel = tempRating !== null ? storedToLevel(tempRating, scaleKind) : null;
+    const applyStoredRating = (stored: number) => {
+      if (isAllDay) {
+        setTempRatings((prev) => ({
+          ...prev,
+          [itemId]: {
+            ...prev[itemId],
+            allDay: stored,
+            morning: stored,
+            noon: stored,
+            evening: stored,
+          },
+        }));
+      } else {
+        handleRatingChange(itemId, timeOfDay, stored);
+      }
+    };
 
     return (
       <div className="mt-4 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          {[1, 3, 5, 8, 10].map((value) => {
-            const isActive = tempRating !== null && tempRating === value;
+        <div className={`grid gap-2 ${scaleKind === "yesno" ? "grid-cols-2" : "grid-cols-5"}`}>
+          {scaleLabels.map((label, index) => {
+            const level = index + 1;
+            const stored = levelToStored(level, scaleKind);
+            const isActive = selectedLevel === level;
             return (
               <button
-                key={value}
+                key={label}
                 type="button"
-                onClick={() => {
-                  if (isAllDay) {
-                    setTempRatings((prev) => ({
-                      ...prev,
-                      [itemId]: {
-                        ...prev[itemId],
-                        allDay: value,
-                        morning: value,
-                        noon: value,
-                        evening: value,
-                      },
-                    }));
-                  } else {
-                    handleRatingChange(itemId, timeOfDay, value);
-                  }
-                }}
+                onClick={() => applyStoredRating(stored)}
                 disabled={isSaving}
-                className={`flex-1 rounded-lg py-1.5 text-body-small font-medium transition-colors duration-150 ease-out ${
+                className={`flex min-h-12 flex-col items-center justify-center rounded-lg px-1 py-1.5 text-center transition-colors duration-150 ease-out ${
                   isActive
                     ? 'bg-[#E6EBE2] text-[#302831]'
                     : 'bg-[#EDE5EC] text-[#756B75] hover:bg-[#E6EBE2]/50'
                 }`}
               >
-                {value}
+                {scaleKind !== "yesno" && (
+                  <span className="text-[12px] font-semibold leading-none">{level}</span>
+                )}
+                <span className={`leading-tight ${scaleKind === "yesno" ? "text-[13px] font-medium" : "mt-1 text-[9px]"}`}>
+                  {label}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {tempRating !== null && (
+        {tempRating !== null && selectedLevel !== null && (
           <div className="flex flex-col items-center gap-0.5 pt-2 transition-opacity duration-150 ease-out">
-            <span className={`text-[2.5rem] font-semibold leading-none tracking-tight ${getRatingTextClass(tempRating, existingRating !== null)}`} style={existingRating !== null ? { color: BEFINDEN_CARD.bewertet.valueText } : undefined}>{tempRating}</span>
-            <p className="text-[12px] text-[#756B75] mt-1">
-              {getScaleDescription(tempRating)}
-            </p>
+            <span className={`text-[1.6rem] font-semibold leading-none tracking-tight ${getRatingTextClass(selectedLevel, existingRating !== null)}`} style={existingRating !== null ? { color: BEFINDEN_CARD.bewertet.valueText } : undefined}>
+              {scaleLabels[selectedLevel - 1]}
+            </span>
+            {scaleKind !== "yesno" && (
+              <p className="text-[12px] text-[#756B75] mt-1">Stufe {selectedLevel} von 5</p>
+            )}
             <p className="text-[11px] text-[#756B75] mt-2">
-              Danke, dass du das festhältst.
+              {t("Danke, dass du das festhältst.")}
             </p>
             {existingRating !== null && (
               <button
@@ -682,7 +700,7 @@ export default function BefindenPage() {
         )}
 
         {/* Medikamente weggelassen? - Zusätzliche Felder */}
-        {itemId === 'medication-adherence' && tempRating !== null && tempRating >= 1 && (() => {
+        {itemId === 'medication-adherence' && tempRating !== null && storedToLevel(tempRating, "yesno") === 2 && (() => {
           const medicationKey = `${itemId}:${timeOfDay}:${dateStr}`;
           const currentName = medicationName[medicationKey] || existingMedicationData?.medicationName || '';
           const currentReason = medicationReason[medicationKey] || existingMedicationData?.reason || '';
@@ -705,7 +723,7 @@ export default function BefindenPage() {
               </div>
               <div>
                 <label className="mb-1 block text-[15px] font-medium text-[#302831]">
-                  Warum? (wenn du möchtest)
+                  {t("Warum? (wenn du möchtest)")}
                 </label>
                 <input
                   type="text"
@@ -781,10 +799,12 @@ export default function BefindenPage() {
       id: `custom-${Date.now()}`,
       label: newCustomSymptomName.trim(),
       createdAt: new Date().toISOString(),
+      scale: newCustomSymptomScale,
     };
 
     setCustomSymptoms((prev) => [...prev, newSymptom]);
     setNewCustomSymptomName('');
+    setNewCustomSymptomScale("complaint");
     setShowAddCustomSymptom(false);
     toastService.show(t('Eigenes Symptom hinzugefügt'), 'success');
   };
@@ -874,14 +894,15 @@ export default function BefindenPage() {
           : 'bg-[#EDE5EC] border-transparent text-[#756B75] hover:bg-[#EDE5EC] hover:text-[#756B75]'
     }`;
 
-  const renderStatusBadge = (hasEntry: boolean, avgRating: number | null) => {
+  const renderStatusBadge = (itemId: string, hasEntry: boolean, avgRating: number | null) => {
     if (!hasEntry) return null;
+    const label = formatStoredRating(avgRating, itemId, getCustomScale(itemId));
     return (
       <span className="flex items-center gap-1.5 text-[13px] font-medium" style={{ color: BEFINDEN_CARD.bewertet.valueText }}>
         <svg className="h-3.5 w-3.5 flex-shrink-0" style={{ color: BEFINDEN_CARD.bewertet.checkIcon }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
         </svg>
-        {avgRating !== null ? avgRating : '✓'}
+        {label ?? '✓'}
       </span>
     );
   };
@@ -967,7 +988,7 @@ export default function BefindenPage() {
               {format(selectedDate, 'd. MMMM yyyy', { locale: de })}
             </p>
             <p className="mt-3 text-center text-[13px]" style={{ color: "#756B75" }}>
-              Ein kurzer Check-in hilft dir, Muster zu erkennen.
+              {t("Ein kurzer Check-in hilft dir, Muster zu erkennen.")}
             </p>
           </div>
         </div>
@@ -1023,7 +1044,7 @@ export default function BefindenPage() {
               Deine Symptome
             </h2>
             <p className="text-[13px] text-[#756B75] mb-4">
-              Symptome, die du regelmäßig erfasst.
+              {t("Symptome, die du regelmäßig erfasst.")}
             </p>
             <div className="rounded-2xl divide-y divide-background-200/40 overflow-hidden" style={{ background: '#FFFFFF', boxShadow: '0 2px 6px rgba(48,40,49,0.06)' }}>
               {personalItemIds.map((itemId) => {
@@ -1036,7 +1057,7 @@ export default function BefindenPage() {
                     <button type="button" onClick={(e) => toggleItem(itemId, e)} className="flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors">
                       <span className="text-body font-normal" style={{ color: BEFINDEN_CARD.default.title }}>{item.label}</span>
                       <div className="flex items-center gap-2">
-                        {renderStatusBadge(hasEntry, avgRating)}
+                        {renderStatusBadge(itemId, hasEntry, avgRating)}
                         {renderChevron(!!isExpanded)}
                       </div>
                     </button>
@@ -1062,7 +1083,7 @@ export default function BefindenPage() {
                       <button type="button" onClick={(e) => toggleItem(item.id, e)} className="flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors">
                         <span className="text-body font-normal" style={{ color: BEFINDEN_CARD.default.title }}>{item.label}</span>
                         <div className="flex items-center gap-2">
-                          {renderStatusBadge(hasEntry, avgRating)}
+                          {renderStatusBadge(item.id, hasEntry, avgRating)}
                           {renderChevron(!!isExpanded)}
                         </div>
                       </button>
@@ -1081,7 +1102,7 @@ export default function BefindenPage() {
                         <button type="button" onClick={(e) => toggleItem(item.id, e)} className="flex min-w-0 flex-1 items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors">
                           <span className={`text-body font-normal ${isExpanded ? '' : 'truncate'}`} style={{ color: BEFINDEN_CARD.default.title }}>{item.label}</span>
                           <div className="flex items-center gap-2 flex-shrink-0">
-                            {renderStatusBadge(hasEntry, avgRating)}
+                            {renderStatusBadge(item.id, hasEntry, avgRating)}
                             {renderChevron(!!isExpanded)}
                           </div>
                         </button>
@@ -1098,14 +1119,39 @@ export default function BefindenPage() {
                 {/* Eigenes Symptom hinzufügen – Inline-Zeile */}
                 <div className="px-5 py-3.5">
                   {showAddCustomSymptom ? (
-                    <div className="flex max-w-sm items-center gap-2">
-                      <input ref={newSymptomInputRef} type="text" value={newCustomSymptomName} onChange={(e) => setNewCustomSymptomName(e.target.value)}
-                        placeholder="Name eingeben…" autoComplete="off"
-                        className="min-w-0 flex-1 rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleAddCustomSymptom(); if (e.key === 'Escape') { setNewCustomSymptomName(''); setShowAddCustomSymptom(false); } }}
-                      />
-                      <button type="button" onClick={handleAddCustomSymptom} className="shrink-0 rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white hover:bg-[#51394D] transition">Speichern</button>
-                      <button type="button" onClick={() => { setNewCustomSymptomName(''); setShowAddCustomSymptom(false); }} className="text-[12px] text-[#756B75] hover:text-[#756B75] transition">Abbrechen</button>
+                    <div className="space-y-3">
+                      <div className="flex max-w-sm items-center gap-2">
+                        <input ref={newSymptomInputRef} type="text" value={newCustomSymptomName} onChange={(e) => setNewCustomSymptomName(e.target.value)}
+                          placeholder="Name eingeben…" autoComplete="off"
+                          className="min-w-0 flex-1 rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
+                          onKeyDown={(e) => { if (e.key === 'Enter') handleAddCustomSymptom(); if (e.key === 'Escape') { setNewCustomSymptomName(''); setNewCustomSymptomScale("complaint"); setShowAddCustomSymptom(false); } }}
+                        />
+                        <button type="button" onClick={handleAddCustomSymptom} className="shrink-0 rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white hover:bg-[#51394D] transition">Speichern</button>
+                        <button type="button" onClick={() => { setNewCustomSymptomName(''); setNewCustomSymptomScale("complaint"); setShowAddCustomSymptom(false); }} className="text-[12px] text-[#756B75] hover:text-[#756B75] transition">Abbrechen</button>
+                      </div>
+                      <div>
+                        <p className="mb-2 text-[12px] text-[#756B75]">{t("Wie möchtest du das bewerten?")}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {([
+                            { id: "yesno" as const, label: "Ja / Nein" },
+                            { id: "complaint" as const, label: "Beschwerde in 5 Stufen" },
+                            { id: "state" as const, label: "Zustand in 5 Stufen" },
+                          ]).map((option) => (
+                            <button
+                              key={option.id}
+                              type="button"
+                              onClick={() => setNewCustomSymptomScale(option.id)}
+                              className={`rounded-full px-3 py-1.5 text-[12px] transition ${
+                                newCustomSymptomScale === option.id
+                                  ? "bg-[#63465E] text-white"
+                                  : "bg-[#EDE5EC] text-[#302831] hover:bg-[#E6EBE2]"
+                              }`}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   ) : (
                     <button type="button" onClick={() => setShowAddCustomSymptom(true)} className="flex items-center gap-2 text-[13px] text-[#756B75] hover:text-[#302831] transition">

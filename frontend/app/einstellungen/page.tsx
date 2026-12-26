@@ -14,6 +14,7 @@ import {
 import { toastService } from "@/components/ui";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useRoleText } from "@/lib/hooks/useRoleText";
+import { storedToChartValue } from "@/lib/befindenScales";
 import { useRouter } from "next/navigation";
 import { format, parseISO, subMonths, eachDayOfInterval, isSameDay } from "date-fns";
 import { de } from "date-fns/locale";
@@ -310,7 +311,7 @@ function buildSignalChartSvg(befindenData: Befinden[], seizures: Seizure[], symp
     .forEach((b) => {
       const key = b.date.slice(0, 10);
       if (!dayMap[key]) dayMap[key] = [];
-      dayMap[key].push(b.rating!);
+      dayMap[key].push(storedToChartValue(b.rating!, symptomId));
     });
   const avgByDay: Record<string, number> = {};
   for (const [k, v] of Object.entries(dayMap)) {

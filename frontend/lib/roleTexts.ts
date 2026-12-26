@@ -21,6 +21,11 @@ export const caregiverTexts: Readonly<Record<string, string>> = {
   "Eigenes Symptom hinzugefügt": "Symptom hinzugefügt",
   "Eigenes Symptom entfernt": "Symptom entfernt",
   "Bitte gib einen Namen ein": "Bitte geben Sie einen Namen ein",
+  "Danke, dass du das festhältst.": "Danke, dass Sie das festhalten.",
+  "Warum? (wenn du möchtest)": "Warum? (wenn Sie möchten)",
+  "Wie möchtest du das bewerten?": "Wie möchten Sie das bewerten?",
+  "Ein kurzer Check-in hilft dir, Muster zu erkennen.": "Ein kurzer Check-in hilft, Muster zu erkennen.",
+  "Symptome, die du regelmäßig erfasst.": "Symptome, die regelmäßig erfasst werden.",
 
   // ─── Tagebuch-Seite ───────────────────────────────────────────────────────
   "Wähle, was du festhalten möchtest – Anfälle oder freie Gedanken.":

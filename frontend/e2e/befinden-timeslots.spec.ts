@@ -20,8 +20,7 @@ test.describe('Befinden - Zeitslot-Funktionalität', () => {
     await expect(firstSymptom).toBeVisible({ timeout: 5000 });
     await firstSymptom.click();
 
-    const ratingButton = page.locator('button').filter({ hasText: /^5$/ }).first();
-    await expect(ratingButton).toBeVisible({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: /sehr schlecht/i })).toBeVisible({ timeout: 3000 });
 
     await page.getByRole('button', { name: /Genauer nach Tageszeit/i }).click();
     await expect(page.locator('text=Wann war das?')).toBeVisible({ timeout: 3000 });
@@ -29,6 +28,6 @@ test.describe('Befinden - Zeitslot-Funktionalität', () => {
     const morgen = page.locator('button').filter({ hasText: /^Morgen$/ }).first();
     await expect(morgen).toBeVisible({ timeout: 2000 });
     await morgen.click();
-    await expect(page.locator('button').filter({ hasText: /^5$/ }).first()).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole('button', { name: /sehr schlecht/i })).toBeVisible({ timeout: 2000 });
   });
 });
