@@ -153,6 +153,16 @@ function dayToX(index: number, total: number): number {
   return CHART_PAD.l + (index / (total - 1)) * plotW;
 }
 
+function formatWeekRange(from: Date, to: Date): string {
+  const fromKey = format(from, "yyyy-MM-dd");
+  const toKey = format(to, "yyyy-MM-dd");
+  if (fromKey === toKey) return format(from, "d.M.", { locale: de });
+  if (format(from, "yyyy-MM") === format(to, "yyyy-MM")) {
+    return `${format(from, "d.")}–${format(to, "d.M.", { locale: de })}`;
+  }
+  return `${format(from, "d.M.", { locale: de })}–${format(to, "d.M.", { locale: de })}`;
+}
+
 export default function VerlaufPage() {
   const { t } = useRoleText();
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
@@ -455,7 +465,7 @@ export default function VerlaufPage() {
         }).length;
         bars.push({
           id: format(from, "yyyy-MM-dd"),
-          label: `${format(from, "d.M.", { locale: de })}`,
+          label: formatWeekRange(from, to),
           count,
         });
         cursor = addDays(weekEnd, 1);
@@ -1162,7 +1172,7 @@ export default function VerlaufPage() {
                     <p className="mb-3 text-[12px] text-[#756B75]">
                       {timeRange === "30d" ? "Anfälle pro Woche" : "Anfälle pro Monat"}
                     </p>
-                    <div className="flex h-28 items-end gap-2">
+                    <div className="flex h-32 items-end gap-2">
                       {seizureBars.map((bar) => (
                         <div key={bar.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                           <span className="text-[11px] font-medium text-[#63465E]">{bar.count}</span>
@@ -1172,7 +1182,9 @@ export default function VerlaufPage() {
                               style={{ height: `${Math.max(bar.count > 0 ? 12 : 0, (bar.count / maxBarCount) * 100)}%` }}
                             />
                           </div>
-                          <span className="truncate text-[10px] text-[#756B75]">{bar.label}</span>
+                          <span className="text-center text-[10px] leading-tight text-[#756B75]" title={bar.label}>
+                            {bar.label}
+                          </span>
                         </div>
                       ))}
                     </div>
