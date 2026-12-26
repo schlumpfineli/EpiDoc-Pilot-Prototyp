@@ -48,6 +48,14 @@ export const caregiverTexts: Readonly<Record<string, string>> = {
     "Mögliche Zusammenhänge zwischen Anfällen und dem Befinden erkennen",
   "Vergleiche Anfälle mit:": "Anfälle vergleichen mit:",
   "Mit Befinden vergleichen": "Mit dem Befinden vergleichen",
+  "Was zeigen deine Einträge?": "Was zeigen die Einträge?",
+  "Muster in deinen selbst erfassten Daten — übersichtlich dargestellt.":
+    "Muster in den selbst erfassten Daten — übersichtlich dargestellt.",
+  "Wann gab es Anfälle?": "Wann gab es Anfälle?",
+  "Tippe auf ein Befinden, um es mit den Anfällen zu vergleichen.":
+    "Wählen Sie ein Befinden, um es mit den Anfällen zu vergleichen.",
+  "Die Darstellung beschreibt ausschließlich deine selbst erfassten Angaben.":
+    "Die Darstellung beschreibt ausschließlich die selbst erfassten Angaben.",
 
   // ─── Profil-Seite ─────────────────────────────────────────────────────────
   "Mein Profil": "Profil der betreuten Person",

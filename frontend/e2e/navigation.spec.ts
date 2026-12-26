@@ -30,6 +30,8 @@ test.describe('Navigation', () => {
     const verlaufHeading = page.locator('h1, h2').filter({ hasText: /Was zeigen deine Einträge|Verlauf|Analyse/i }).first();
     await expect(verlaufHeading).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Für den Arztbesuch')).toBeVisible();
+    await expect(page.getByText('Wann gab es Anfälle?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Anfallsübersicht' })).toBeVisible();
   });
 
   test('Alte Tagebuch-Route leitet zum Anfallstagebuch weiter', async ({ page }) => {

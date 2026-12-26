@@ -1,7 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { format, parseISO, subDays, subMonths, eachDayOfInterval, isSameDay } from "date-fns";
+import { useEffect, useMemo, useState } from "react";
+import {
+  addDays,
+  eachDayOfInterval,
+  eachMonthOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
+  max as maxDate,
+  min as minDate,
+  parseISO,
+  startOfWeek,
+  subDays,
+  subMonths,
+} from "date-fns";
 import { de } from "date-fns/locale";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { seizureApi, befindenApi, Befinden, Seizure } from "@/lib/api";
@@ -112,6 +126,33 @@ const COLORS = {
   hoverBg:   '#EDE5EC',
 } as const;
 
+const WEEKDAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const CHART_W = 1000;
+const CHART_H = 248;
+const CHART_PAD = { l: 44, r: 16, t: 18, b: 40 };
+
+function seizureDayKey(date: string): string {
+  const match = date.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : format(parseISO(date), "yyyy-MM-dd");
+}
+
+function formatRating(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(".", ",");
+}
+
+function ratingToY(rating: number): number {
+  const plotH = CHART_H - CHART_PAD.t - CHART_PAD.b;
+  const clamped = Math.min(10, Math.max(1, rating));
+  return CHART_PAD.t + ((10 - clamped) / 9) * plotH;
+}
+
+function dayToX(index: number, total: number): number {
+  const plotW = CHART_W - CHART_PAD.l - CHART_PAD.r;
+  if (total <= 1) return CHART_PAD.l + plotW / 2;
+  return CHART_PAD.l + (index / (total - 1)) * plotW;
+}
+
 export default function VerlaufPage() {
   const { t } = useRoleText();
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
@@ -121,9 +162,6 @@ export default function VerlaufPage() {
   const [loading, setLoading] = useState(true);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingSeizurePdf, setIsExportingSeizurePdf] = useState(false);
-  const chartContainerRef = useRef<HTMLDivElement>(null);
-  const [signalDropdownOpen, setSignalDropdownOpen] = useState(false);
-  const signalDropdownRef = useRef<HTMLDivElement>(null);
   const breakpoint = useBreakpoint();
 
   // Eigene Symptom-Labels vom Server laden (geräteübergreifend)
@@ -138,20 +176,6 @@ export default function VerlaufPage() {
       })
       .catch(() => { /* Labels nicht verfügbar */ });
   }, []);
-
-  // Click-Outside schließt Dropdown
-  const handleClickOutside = useCallback((e: MouseEvent) => {
-    if (signalDropdownRef.current && !signalDropdownRef.current.contains(e.target as Node)) {
-      setSignalDropdownOpen(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (signalDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [signalDropdownOpen, handleClickOutside]);
 
   // Setze Zeitraum zurück, wenn auf Mobile ein nicht verfügbarer Zeitraum ausgewählt ist
   useEffect(() => {
@@ -211,10 +235,20 @@ export default function VerlaufPage() {
     });
   }, [seizures, timeRangeData]);
 
-  // Finde alle Signale mit mindestens einem Eintrag (inkl. eigene Symptome)
+  // Finde alle Signale mit mindestens einem Eintrag im gewählten Zeitraum
   const availableSignalsInRange = useMemo(() => {
     const signalsWithData = new Set<string>();
-    befindenData.forEach((item) => signalsWithData.add(item.symptom_id));
+    befindenData.forEach((item) => {
+      const itemDate = parseISO(item.date);
+      if (
+        itemDate >= timeRangeData.start &&
+        itemDate <= timeRangeData.end &&
+        item.rating !== null &&
+        item.rating !== undefined
+      ) {
+        signalsWithData.add(item.symptom_id);
+      }
+    });
 
     const result: Array<{ id: string; label: string }> = [];
     const added = new Set<string>();
@@ -238,7 +272,7 @@ export default function VerlaufPage() {
     });
 
     return result;
-  }, [befindenData, customSymptomMap]);
+  }, [befindenData, customSymptomMap, timeRangeData]);
 
   // Setze ausgewähltes Signal zurück, wenn es nicht mehr verfügbar ist
   useEffect(() => {
@@ -372,211 +406,127 @@ export default function VerlaufPage() {
     return insightsList;
   }, [seizuresInRange, selectedSignal, signalByDay, availableSignalsInRange, knownSignalMap, customSymptomMap]);
 
-  const summaryInsight = selectedSignal ? (insights[0]?.text ?? null) : null;
-
-  const [showMethodInfo, setShowMethodInfo] = useState(false);
-  const [showInsightDetail, setShowInsightDetail] = useState(false);
-
-  const insightBanner = selectedSignal ? (
-    <div className="mt-4 space-y-2">
-      {summaryInsight && (
-        <button
-          type="button"
-          onClick={() => setShowInsightDetail((prev) => !prev)}
-          className="flex w-full items-center gap-2 px-1 text-left group"
-        >
-          <svg className="h-3.5 w-3.5 flex-shrink-0 text-foreground-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span className="text-[12px] text-foreground-400 group-hover:text-foreground-600 transition-colors">
-            Muster anzeigen
-          </span>
-          <svg className={`h-3 w-3 flex-shrink-0 text-foreground-300 transition-transform duration-200 ${showInsightDetail ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-      )}
-      {showInsightDetail && summaryInsight && (
-        <div className="px-1 pt-1 space-y-3 animate-in fade-in slide-in-from-top-1 duration-150">
-          <p className="text-[12px] text-foreground-500 leading-[1.7]">{summaryInsight}</p>
-          <p className="text-[10px] text-foreground-300 leading-[1.7]">Die Darstellung beschreibt ausschließlich deine selbst erfassten Angaben.</p>
-          <div className="flex items-center gap-3 pt-1 text-[10px] text-foreground-300">
-            <span>Persönliche Übersicht · keine medizinische Bewertung</span>
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); setShowMethodInfo((prev) => !prev); }}
-              className="inline-flex items-center gap-1 flex-shrink-0 underline decoration-foreground-200 underline-offset-2 hover:text-foreground-500 transition-colors"
-            >
-              <svg className="h-2.5 w-2.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M12 18h.01" />
-              </svg>
-              Methodik
-            </button>
-          </div>
-          {showMethodInfo && (
-            <div className="text-[10px] text-foreground-300 leading-[1.7] space-y-1 animate-in fade-in duration-150">
-              <p>Die Darstellung vergleicht Durchschnittswerte an Tagen mit dokumentierten Anfällen mit anderen Tagen im gewählten Zeitraum. Es wird kein medizinischer Zusammenhang geprüft, sondern lediglich eine Gegenüberstellung deiner Einträge vorgenommen.</p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  ) : null;
-
-  // Berechne Min/Max für Signal-Normalisierung
-  const signalMinMax = useMemo(() => {
-    const values = Object.values(signalByDay);
-    if (values.length === 0) return { min: 0, max: 10 };
-    return {
-      min: Math.min(...values),
-      max: Math.max(...values),
-    };
-  }, [signalByDay]);
-
-  const chartContext = useMemo(() => {
-    const rangeLabels: Record<TimeRange, string> = { "7d": "7 Tage", "30d": "30 Tage", "6m": "6 Monate", "1y": "1 Jahr" };
-    const totalDays = timeRangeData.days.length;
-    const daysWithEntries = Object.keys(signalByDay).length;
-    return {
-      range: rangeLabels[timeRange],
-      seizures: seizuresInRange.length,
-      totalDays,
-      daysWithEntries,
-    };
-  }, [timeRange, seizuresInRange, timeRangeData.days, signalByDay]);
-
-  // Berechne Visualisierungsdaten
-  const visualizationData = useMemo(() => {
-    return timeRangeData.days.map((day) => {
-      const dayStr = format(day, "yyyy-MM-dd");
-      const hasSeizure = seizuresInRange.some((s) =>
-        isSameDay(parseISO(s.date), day)
-      );
-      const signalValue = signalByDay[dayStr];
-
-      return {
-        date: day,
-        dateStr: dayStr,
-        hasSeizure,
-        signalValue,
-      };
+  const seizureCountByDay = useMemo(() => {
+    const counts: Record<string, number> = {};
+    seizuresInRange.forEach((seizure) => {
+      const key = seizureDayKey(seizure.date);
+      counts[key] = (counts[key] ?? 0) + 1;
     });
-  }, [timeRangeData.days, seizuresInRange, signalByDay]);
+    return counts;
+  }, [seizuresInRange]);
 
-  type SignalPoint = { x: number; y: number; value: number; dayIndex: number };
+  const seizureDaySet = useMemo(() => new Set(Object.keys(seizureCountByDay)), [seizureCountByDay]);
 
-  // Berechne Signal-Punkte für die Linie (nur Tage mit Daten, mit Day-Index für Lückenerkennung)
-  const signalPoints = useMemo(() => {
-    return visualizationData
-      .map((d, i) => {
-        if (d.signalValue === undefined) return null;
-        const x = (i / Math.max(visualizationData.length - 1, 1)) * 1000;
-        const normalizedValue =
-          signalMinMax.max > signalMinMax.min
-            ? ((d.signalValue - signalMinMax.min) /
-                (signalMinMax.max - signalMinMax.min)) *
-                160 +
-              20
-            : 100;
-        return { x, y: 200 - normalizedValue, value: d.signalValue, dayIndex: i };
-      })
-      .filter((p) => p !== null) as SignalPoint[];
-  }, [visualizationData, signalMinMax]);
-
-  // Punkte in Segmente aufteilen: Linie bricht bei Lücken (>1 Tag ohne Daten)
-  const signalSegments = useMemo(() => {
-    if (signalPoints.length === 0) return [];
-    const segments: SignalPoint[][] = [];
-    let current: SignalPoint[] = [signalPoints[0]];
-    for (let i = 1; i < signalPoints.length; i++) {
-      if (signalPoints[i].dayIndex - signalPoints[i - 1].dayIndex > 2) {
-        segments.push(current);
-        current = [];
-      }
-      current.push(signalPoints[i]);
-    }
-    segments.push(current);
-    return segments;
-  }, [signalPoints]);
-
-  // Catmull-Rom Spline für ein einzelnes Segment
-  const segmentToSpline = (pts: SignalPoint[]): string => {
-    if (pts.length < 2) return "";
-    const tension = 0.3;
-    let d = `M${pts[0].x},${pts[0].y}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(i - 1, 0)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(i + 2, pts.length - 1)];
-      const cp1x = p1.x + ((p2.x - p0.x) * tension);
-      const cp1y = p1.y + ((p2.y - p0.y) * tension);
-      const cp2x = p2.x - ((p3.x - p1.x) * tension);
-      const cp2y = p2.y - ((p3.y - p1.y) * tension);
-      d += ` C${cp1x},${cp1y} ${cp2x},${cp2y} ${p2.x},${p2.y}`;
-    }
-    return d;
-  };
-
-  // Alle Segmente als unterbrochener SVG-Pfad
-  const splinePath = useMemo(() => {
-    return signalSegments
-      .map((seg) => segmentToSpline(seg))
-      .filter(Boolean)
-      .join(" ");
-  }, [signalSegments]);
-
-  // Area-Fill: jedes Segment einzeln schliessen
-  const areaPath = useMemo(() => {
-    return signalSegments
-      .filter((seg) => seg.length >= 2)
-      .map((seg) => {
-        const segPath = segmentToSpline(seg);
-        if (!segPath) return "";
-        const first = seg[0];
-        const last = seg[seg.length - 1];
-        return `${segPath} L${last.x},200 L${first.x},200 Z`;
-      })
-      .filter(Boolean)
-      .join(" ");
-  }, [signalSegments]);
-
-  // Peaks: lokale Maxima mit Mindestabstand (segmentweise)
-  const peakPoints = useMemo(() => {
-    const peaks: Array<{ x: number; y: number; value: number }> = [];
-    for (const seg of signalSegments) {
-      if (seg.length < 3) continue;
-      for (let i = 1; i < seg.length - 1; i++) {
-        const prev = seg[i - 1];
-        const curr = seg[i];
-        const next = seg[i + 1];
-        if (curr.y < prev.y && curr.y < next.y && curr.value >= 5) {
-          const tooClose = peaks.some((p) => Math.abs(p.x - curr.x) < 60);
-          if (!tooClose) peaks.push(curr);
-        }
-      }
-    }
-    return peaks;
-  }, [signalSegments]);
-
-  // Monats-Markierungen für X-Achse (nur 6m / 1y), schlicht
-  const monthTicks = useMemo(() => {
-    if (timeRange !== "6m" && timeRange !== "1y") return [];
+  const calendarDays = useMemo(() => {
+    if (timeRange !== "7d" && timeRange !== "30d") return [];
     const start = timeRangeData.start;
     const end = timeRangeData.end;
-    const ticks: { label: string; position: number }[] = [];
-    const startT = start.getTime();
-    const endT = end.getTime();
-    let d = new Date(start.getFullYear(), start.getMonth(), 1);
-    while (d.getTime() <= endT) {
-      if (d.getTime() >= startT) {
-        const position = ((d.getTime() - startT) / (endT - startT)) * 100;
-        ticks.push({ label: format(d, "MMM", { locale: de }), position });
+    const gridStart = timeRange === "30d" ? startOfWeek(start, { weekStartsOn: 1 }) : start;
+    const gridEnd = timeRange === "30d" ? endOfWeek(end, { weekStartsOn: 1 }) : end;
+    const startKey = format(start, "yyyy-MM-dd");
+    const endKey = format(end, "yyyy-MM-dd");
+    return eachDayOfInterval({ start: gridStart, end: gridEnd }).map((day) => {
+      const key = format(day, "yyyy-MM-dd");
+      const inRange = key >= startKey && key <= endKey;
+      return {
+        date: day,
+        key,
+        inRange,
+        seizureCount: inRange ? (seizureCountByDay[key] ?? 0) : 0,
+      };
+    });
+  }, [timeRange, timeRangeData, seizureCountByDay]);
+
+  const seizureBars = useMemo(() => {
+    if (timeRange === "7d") return [];
+    const start = timeRangeData.start;
+    const end = timeRangeData.end;
+
+    if (timeRange === "30d") {
+      const bars: Array<{ id: string; label: string; count: number }> = [];
+      let cursor = startOfWeek(start, { weekStartsOn: 1 });
+      while (cursor <= end) {
+        const weekEnd = endOfWeek(cursor, { weekStartsOn: 1 });
+        const from = maxDate([cursor, start]);
+        const to = minDate([weekEnd, end]);
+        const count = seizuresInRange.filter((seizure) => {
+          const day = parseISO(seizureDayKey(seizure.date));
+          return day >= from && day <= to;
+        }).length;
+        bars.push({
+          id: format(from, "yyyy-MM-dd"),
+          label: `${format(from, "d.M.", { locale: de })}`,
+          count,
+        });
+        cursor = addDays(weekEnd, 1);
       }
-      d.setMonth(d.getMonth() + 1);
+      return bars;
     }
-    return ticks;
-  }, [timeRange, timeRangeData]);
+
+    return eachMonthOfInterval({ start, end }).map((month) => {
+      const from = maxDate([month, start]);
+      const to = minDate([endOfMonth(month), end]);
+      const count = seizuresInRange.filter((seizure) => {
+        const day = parseISO(seizureDayKey(seizure.date));
+        return day >= from && day <= to;
+      }).length;
+      return {
+        id: format(month, "yyyy-MM"),
+        label: format(month, "MMM", { locale: de }),
+        count,
+      };
+    });
+  }, [timeRange, timeRangeData, seizuresInRange]);
+
+  const topSeizureTypes = useMemo(() => {
+    const typeCount: Record<string, number> = {};
+    seizuresInRange.forEach((seizure) => {
+      const types = Array.isArray(seizure.type) ? seizure.type : [];
+      types.forEach((value) => {
+        const label = toGermanType(String(value).trim());
+        if (!label) return;
+        typeCount[label] = (typeCount[label] ?? 0) + 1;
+      });
+      if (seizure.custom_type?.trim()) {
+        const custom = seizure.custom_type.trim();
+        typeCount[custom] = (typeCount[custom] ?? 0) + 1;
+      }
+    });
+    return Object.entries(typeCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  }, [seizuresInRange]);
+
+  const seizureDatesInRange = useMemo(() => {
+    return Object.keys(seizureCountByDay)
+      .sort()
+      .map((key) => ({
+        key,
+        label: format(parseISO(key), "d. MMMM", { locale: de }),
+        count: seizureCountByDay[key],
+      }));
+  }, [seizureCountByDay]);
+
+  const comparisonSummary = useMemo(() => {
+    if (!selectedSignal) return null;
+    const label = availableSignalsInRange.find((s) => s.id === selectedSignal)?.label
+      || knownSignalMap.get(selectedSignal)
+      || customSymptomMap.get(selectedSignal)
+      || selectedSignal;
+    const onValues: number[] = [];
+    const offValues: number[] = [];
+    Object.entries(signalByDay).forEach(([day, value]) => {
+      if (seizureDaySet.has(day)) onValues.push(value);
+      else offValues.push(value);
+    });
+    if (onValues.length === 0 && offValues.length === 0) {
+      return `Für ${label} gibt es in diesem Zeitraum noch keine Einträge.`;
+    }
+    const avg = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    if (onValues.length > 0 && offValues.length > 0) {
+      return `${label} lag an Anfallstagen im Schnitt bei ${formatRating(avg(onValues))}, an anderen Tagen bei ${formatRating(avg(offValues))}.`;
+    }
+    const allValues = [...onValues, ...offValues];
+    return `${label} lag an den erfassten Tagen im Schnitt bei ${formatRating(avg(allValues))}.`;
+  }, [selectedSignal, availableSignalsInRange, knownSignalMap, customSymptomMap, signalByDay, seizureDaySet]);
 
   // Hilfsfunktion: Chart-Daten für ein einzelnes Symptom (für PDF-Export aller Symptome)
   const getChartDataForSignal = (symptomId: string) => {
@@ -1054,129 +1004,70 @@ export default function VerlaufPage() {
   }
 
   const isMobile = breakpoint === "mobile";
-  const isTablet = breakpoint === "tablet";
-  const isDesktop = breakpoint === "desktop";
-
   const selectedSignalLabel = availableSignalsInRange.find((s) => s.id === selectedSignal)?.label;
-  const hasChartData = signalPoints.length > 0 || seizuresInRange.length > 0;
-  const seizureDayCount = new Set(
-    seizuresInRange.map((seizure) => {
-      const match = seizure.date.match(/^(\d{4}-\d{2}-\d{2})/);
-      return match ? match[1] : format(parseISO(seizure.date), "yyyy-MM-dd");
-    })
-  ).size;
+  const seizureDayCount = seizureDaySet.size;
   const emergencyMedCount = seizuresInRange.filter((seizure) => Boolean(seizure.emergency_med)).length;
-  const showMonthAxis = (timeRange === "6m" || timeRange === "1y") && monthTicks.length > 0;
-
-  const chartSvgContent = (gradientId: string, withTransition = false) => (
-    <>
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#92A58C" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#92A58C" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} className={withTransition ? "transition-all duration-300" : undefined} />}
-      {splinePath && <path d={splinePath} fill="none" stroke="#92A58C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" className={withTransition ? "transition-all duration-300" : undefined} />}
-      {peakPoints.map((p, i) => (
-        <circle key={`peak-${i}`} cx={p.x} cy={p.y} r={isDesktop ? "3" : "2.5"} fill="#A66B13" opacity={isDesktop ? "0.5" : "0.55"} className={withTransition ? "transition-all duration-300" : undefined} />
-      ))}
-      {visualizationData.map((d, i) => {
-        if (!d.hasSeizure) return null;
-        const x = visualizationData.length > 1 ? (i / (visualizationData.length - 1)) * 1000 : 500;
-        return <line key={`seizure-${d.dateStr}`} x1={x} y1={200} x2={x} y2={0} stroke="#63465E" strokeWidth="1" strokeDasharray="4 4" opacity={isDesktop ? "0.45" : "0.5"} className={withTransition ? "transition-all duration-300" : undefined} />;
-      })}
-    </>
-  );
-
-  const monthAxisOverlay = showMonthAxis ? (
-    <div className="absolute bottom-0 left-3 right-3 h-4 pt-px">
-      <div className="h-px w-full bg-foreground-200" />
-      {monthTicks.map((t) => (
-        <div
-          key={`${t.label}-${t.position}`}
-          className={`absolute top-0 ${t.position <= 0 ? "translate-x-0" : t.position >= 100 ? "-translate-x-full" : "-translate-x-1/2"}`}
-          style={{ left: `${t.position}%` }}
-        >
-          <div className="w-px h-1 bg-foreground-300" />
-          <span className="absolute top-1.5 left-1/2 -translate-x-1/2 text-foreground-300 whitespace-nowrap leading-none" style={{ fontSize: "9px" }}>
-            {t.label}
-          </span>
-        </div>
-      ))}
-      <div className="absolute top-0 right-0 w-px h-1 bg-foreground-300" aria-hidden />
-    </div>
-  ) : null;
-
-  const chartLegend = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-foreground-300">
-      {signalPoints.length > 0 && (
-        <div className="flex items-center gap-1.5">
-          <div className="h-[2px] w-3.5 rounded-full" style={{ background: "#92A58C", opacity: 0.85 }} />
-          <span>{selectedSignalLabel}</span>
-        </div>
-      )}
-      {seizuresInRange.length > 0 && (
-        <div className="flex items-center gap-1.5">
-          <svg width="14" height="2" viewBox="0 0 14 2" className="block flex-shrink-0">
-            <line x1="0" y1="1" x2="14" y2="1" stroke="#63465E" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.6" />
-          </svg>
-          <span>Anfall</span>
-        </div>
-      )}
-    </div>
-  );
-
-  const contextChips = (size: "sm" | "lg" = "sm") => {
-    const px = size === "lg" ? "px-3" : "px-2.5";
-    const textSize = size === "lg" ? "text-[12px]" : "text-[11px]";
-    const gap = size === "lg" ? "gap-2" : "gap-1.5";
-    return (
-      <div className={`flex flex-wrap items-center ${gap} ${textSize}`}>
-        <span className={`rounded-full bg-[#F8F6F8] ${px} py-0.5 text-foreground-400`}>{chartContext.range}</span>
-        <span className="text-foreground-200">·</span>
-        <span className={`rounded-full bg-[#F8F6F8] ${px} py-0.5 text-foreground-400`}>{chartContext.seizures} {chartContext.seizures === 1 ? "Anfall" : "Anfälle"}</span>
-        {selectedSignal && <>
-          <span className="text-foreground-200">·</span>
-          <span className={`rounded-full bg-[#F8F6F8] ${px} py-0.5 text-foreground-400`}>{chartContext.daysWithEntries} / {chartContext.totalDays} Tage erfasst</span>
-        </>}
-      </div>
-    );
-  };
-
-  const emptyChartState = (height: string) => (
-    <div className={`${height} flex items-center justify-center`}>
-      <p className="text-body text-foreground-500">
-        Für diesen Zeitraum liegen noch nicht genügend Einträge für eine Darstellung vor.
-      </p>
-    </div>
-  );
+  const maxBarCount = Math.max(1, ...seizureBars.map((bar) => bar.count));
+  const chartDays = timeRangeData.days;
+  const chartPoints = chartDays
+    .map((day, index) => {
+      const key = format(day, "yyyy-MM-dd");
+      const value = signalByDay[key];
+      if (value === undefined) return null;
+      return { key, index, value, x: dayToX(index, chartDays.length), y: ratingToY(value) };
+    })
+    .filter((point): point is { key: string; index: number; value: number; x: number; y: number } => point !== null);
+  const chartSegments: Array<typeof chartPoints> = [];
+  chartPoints.forEach((point) => {
+    const current = chartSegments[chartSegments.length - 1];
+    if (!current || point.index - current[current.length - 1].index > 1) {
+      chartSegments.push([point]);
+    } else {
+      current.push(point);
+    }
+  });
+  const xTickIndexes = (() => {
+    if (chartDays.length <= 7) return chartDays.map((_, index) => index);
+    if (timeRange === "30d") {
+      const ticks = [0];
+      for (let i = 7; i < chartDays.length - 1; i += 7) ticks.push(i);
+      ticks.push(chartDays.length - 1);
+      return ticks;
+    }
+    const ticks: number[] = [];
+    chartDays.forEach((day, index) => {
+      if (day.getDate() === 1) ticks.push(index);
+    });
+    if (ticks.length === 0 || ticks[0] > 12) ticks.unshift(0);
+    if (ticks.length > 1 && ticks[1] - ticks[0] < 14) ticks.shift();
+    const spaced = timeRange === "1y" ? ticks.filter((_, index) => index % 2 === 0) : ticks;
+    if (spaced[0] !== 0) spaced.unshift(0);
+    return spaced;
+  })();
+  const insightFootnote = selectedSignal && seizuresInRange.length < MIN_SEIZURES_FOR_INSIGHT
+    ? insights[0]?.text ?? null
+    : null;
 
   return (
     <ProtectedRoute>
       <div className="min-h-screen pb-20 xl:pb-0" style={{ background: "#F8F6F8" }}>
-        {/* Hero */}
         <div className="px-4 pt-10 pb-8 sm:px-6 lg:px-8 mb-2">
           <div className="mx-auto max-w-4xl">
             <h1 className="mb-1 text-center text-h4 sm:text-h3 font-medium" style={{ color: "#302831" }}>
-              Was zeigen deine Einträge?
+              {t("Was zeigen deine Einträge?")}
             </h1>
             <p className="text-center text-[13px]" style={{ color: "#756B75" }}>
-              Muster in deinen selbst erfassten Daten — übersichtlich dargestellt.
+              {t("Muster in deinen selbst erfassten Daten — übersichtlich dargestellt.")}
             </p>
           </div>
         </div>
 
-        {/* Filter und Grafik (Mobile/Tablet) – zentriert */}
         <div className="mx-auto max-w-4xl px-4 pt-4 pb-6 sm:px-6 lg:px-8">
-
-          {/* Zeitbereich-Auswahl */}
           <div className="mb-6">
             <div className="flex w-fit flex-wrap rounded-full bg-[#EDE5EC] p-[3px]">
               {[
                 { id: "7d" as TimeRange, label: "7 Tage" },
                 { id: "30d" as TimeRange, label: "30 Tage" },
-                // 6 Monate und 1 Jahr nur ab Tablet-Größe
                 ...(isMobile ? [] : [
                   { id: "6m" as TimeRange, label: "6 Monate" },
                   { id: "1y" as TimeRange, label: "1 Jahr" },
@@ -1201,7 +1092,7 @@ export default function VerlaufPage() {
             </div>
           </div>
 
-          <div className="mb-8 grid grid-cols-3 gap-2">
+          <div className="mb-6 grid grid-cols-3 gap-2">
             <div className="rounded-2xl bg-white px-3 py-4 text-center">
               <p className="text-[20px] font-semibold text-[#63465E]">{seizuresInRange.length}</p>
               <p className="mt-1 text-[12px] text-[#756B75]">{seizuresInRange.length === 1 ? "Anfall" : "Anfälle"}</p>
@@ -1216,161 +1107,278 @@ export default function VerlaufPage() {
             </div>
           </div>
 
-          {/* Signal-Auswahl */}
-          <div className="relative z-20 mb-8 max-w-sm" ref={signalDropdownRef}>
-            <label className="mb-1.5 block text-[15px] font-medium text-[#302831]">
-              {t("Mit Befinden vergleichen")}
-            </label>
-            <button
-              type="button"
-              onClick={() => setSignalDropdownOpen((prev) => !prev)}
-              className={`flex w-full items-center justify-between rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-left transition ${
-                signalDropdownOpen
-                  ? "border-[#63465E] ring-1 ring-[#63465E]/20"
-                  : "hover:bg-[#F8F6F8]"
-              }`}
-            >
-              <span className={`truncate text-[13px] ${selectedSignal ? "text-[#302831]" : "text-[#756B75]"}`}>
-                {selectedSignal
-                  ? availableSignalsInRange.find((s) => s.id === selectedSignal)?.label || "Bitte auswählen"
-                  : "Bitte auswählen"}
-              </span>
-              <svg
-                className={`h-3.5 w-3.5 flex-shrink-0 text-[#756B75] transition-transform duration-200 ${signalDropdownOpen ? "rotate-180" : ""}`}
-                fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
+          <section className="mb-8 rounded-[20px] bg-white p-5 shadow-[0_6px_20px_rgba(48,40,49,0.05)]" data-testid="analysis-seizure-overview">
+            <h2 className="mb-4 text-[15px] font-medium text-[#302831]">{t("Wann gab es Anfälle?")}</h2>
 
-            {signalDropdownOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#DDDDDD] bg-white py-1 shadow-md shadow-foreground-900/[0.04] animate-in fade-in slide-in-from-top-1 duration-150">
-                <button
-                  type="button"
-                  onClick={() => { setSelectedSignal(""); setSignalDropdownOpen(false); }}
-                  className={`flex w-full items-center px-3 py-1.5 text-left text-[13px] transition-colors ${
-                    !selectedSignal ? "bg-[#F8F6F8] text-[#302831] font-medium" : "text-[#756B75] hover:bg-[#EDE5EC]"
-                  }`}
-                >
-                  Auswahl zurücksetzen
-                </button>
+            {seizuresInRange.length === 0 ? (
+              <p className="text-[13px] text-[#756B75]">In diesem Zeitraum sind keine Anfälle eingetragen.</p>
+            ) : (
+              <>
+                {(timeRange === "7d" || timeRange === "30d") && (
+                  <div className="mb-5">
+                    {timeRange === "30d" && (
+                      <div className="mb-2 grid grid-cols-7 gap-1">
+                        {WEEKDAY_LABELS.map((label) => (
+                          <div key={label} className="text-center text-[10px] text-[#756B75]">{label}</div>
+                        ))}
+                      </div>
+                    )}
+                    <div className={`grid gap-1 ${timeRange === "7d" ? "grid-cols-7" : "grid-cols-7"}`}>
+                      {calendarDays.map((day) => (
+                        <div
+                          key={day.key}
+                          className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 ${
+                            !day.inRange
+                              ? "opacity-0"
+                              : day.seizureCount > 0
+                                ? "bg-[#EDE5EC]"
+                                : "bg-[#F8F6F8]"
+                          }`}
+                        >
+                          {day.inRange && (
+                            <>
+                              {timeRange === "7d" && (
+                                <span className="text-[10px] text-[#756B75]">
+                                  {format(day.date, "EEEEE", { locale: de })}
+                                </span>
+                              )}
+                              <span className={`text-[12px] ${day.seizureCount > 0 ? "font-semibold text-[#63465E]" : "text-[#302831]"}`}>
+                                {format(day.date, "d")}
+                              </span>
+                              {day.seizureCount > 0 && (
+                                <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-[#63465E]" aria-hidden />
+                              )}
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[11px] text-[#756B75]">Markierte Tage hatten einen Anfall.</p>
+                  </div>
+                )}
+
+                {seizureBars.length > 0 && (
+                  <div className="mb-5">
+                    <p className="mb-3 text-[12px] text-[#756B75]">
+                      {timeRange === "30d" ? "Anfälle pro Woche" : "Anfälle pro Monat"}
+                    </p>
+                    <div className="flex h-28 items-end gap-2">
+                      {seizureBars.map((bar) => (
+                        <div key={bar.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                          <span className="text-[11px] font-medium text-[#63465E]">{bar.count}</span>
+                          <div className="flex h-20 w-full items-end rounded-md bg-[#F8F6F8]">
+                            <div
+                              className="w-full rounded-md bg-[#63465E]"
+                              style={{ height: `${Math.max(bar.count > 0 ? 12 : 0, (bar.count / maxBarCount) * 100)}%` }}
+                            />
+                          </div>
+                          <span className="truncate text-[10px] text-[#756B75]">{bar.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {(timeRange === "6m" || timeRange === "1y") && seizureDatesInRange.length > 0 && (
+                  <div className="mb-5">
+                    <p className="mb-2 text-[12px] text-[#756B75]">Anfallstage</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {seizureDatesInRange.map((day) => (
+                        <span key={day.key} className="rounded-full bg-[#EDE5EC] px-2.5 py-1 text-[12px] text-[#63465E]">
+                          {day.label}{day.count > 1 ? ` · ${day.count}` : ""}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {topSeizureTypes.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-[12px] text-[#756B75]">Häufigste Anfallsarten</p>
+                    <div className="space-y-2">
+                      {topSeizureTypes.map(([label, count]) => (
+                        <div key={label} className="flex items-center justify-between gap-3 text-[13px]">
+                          <span className="text-[#302831]">{label}</span>
+                          <span className="text-[#756B75]">{count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className="mb-8" data-testid="analysis-compare">
+            <h2 className="mb-3 text-[15px] font-medium text-[#302831]">{t("Mit Befinden vergleichen")}</h2>
+            {availableSignalsInRange.length === 0 ? (
+              <p className="text-[13px] text-[#756B75]">In diesem Zeitraum gibt es noch keine Befinden-Einträge zum Vergleichen.</p>
+            ) : (
+              <div className="mb-4 flex flex-wrap gap-2">
                 {availableSignalsInRange.map((signal) => {
                   const isActive = selectedSignal === signal.id;
                   return (
                     <button
                       key={signal.id}
                       type="button"
-                      onClick={() => { setSelectedSignal(signal.id); setSignalDropdownOpen(false); }}
-                      className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-[13px] transition-colors ${
-                        isActive ? "bg-[#E6EBE2]/60 text-[#302831] font-medium" : "text-[#302831] hover:bg-[#EDE5EC]"
+                      onClick={() => setSelectedSignal(isActive ? "" : signal.id)}
+                      className={`rounded-full px-3 py-1.5 text-[13px] transition ${
+                        isActive
+                          ? "bg-[#63465E] text-white"
+                          : "bg-white text-[#302831] hover:bg-[#EDE5EC]"
                       }`}
                     >
-                      <span>{signal.label}</span>
-                      {isActive && (
-                        <svg className="h-4 w-4 flex-shrink-0 text-[#5FAF87]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                      )}
+                      {signal.label}
                     </button>
                   );
                 })}
               </div>
             )}
-          </div>
 
-          {/* Trennlinie */}
-          <div style={{ height: 1, background: '#D9E3DF', margin: '24px 0' }} />
-
-          {/* MOBILE / TABLET VIEW */}
-          {(isMobile || isTablet) && selectedSignal && (
-            <div ref={chartContainerRef}>
-              {hasChartData ? (
-                <div className="mb-6 p-6" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
-                  <p className="mb-2 text-[10px] text-foreground-300">Visuelle Zusammenfassung deiner Einträge</p>
-                  <div className="mb-3">{contextChips()}</div>
-                  <div className={isMobile ? "overflow-x-auto" : undefined}>
-                    <div className={`relative ${isMobile ? "h-48 min-w-[600px]" : "h-48 w-full overflow-hidden"} ${showMonthAxis ? "pb-6" : ""}`}>
-                      <svg className="h-full w-full" viewBox="0 0 1000 200" preserveAspectRatio="none">
-                        {chartSvgContent(isMobile ? "areaGradientM" : "areaGradientT")}
-                      </svg>
-                      {monthAxisOverlay}
-                    </div>
-                  </div>
-                  <div className="mt-3">{chartLegend}</div>
-                </div>
-              ) : (
-                <div className="mb-6 p-6" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
-                  {emptyChartState("h-48")}
-                </div>
-              )}
-              {insightBanner}
-            </div>
-          )}
-
-          {!selectedSignal && (
-            <div className="px-6 py-6 text-center" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
-              <p className="text-body" style={{ color: '#1F3A33' }}>
-                Wähle optional ein Befinden, um es mit den Anfällen zu vergleichen.
+            {!selectedSignal && availableSignalsInRange.length > 0 && (
+              <p className="text-[13px] text-[#756B75]">
+                {t("Tippe auf ein Befinden, um es mit den Anfällen zu vergleichen.")}
               </p>
-            </div>
-          )}
-        </div>
+            )}
 
-        {/* Desktop: Grafik über gesamte Bildschirmbreite */}
-        {isDesktop && selectedSignal && (
-          <div className="w-full px-4 py-4 sm:px-6 lg:px-8">
-            <div ref={chartContainerRef}>
-              {hasChartData ? (
-                <div className="rounded-none border-y border-[#DDDDDD] bg-white p-8 lg:px-10">
-                  <p className="mb-2 text-[10px] text-foreground-300">Visuelle Zusammenfassung deiner Einträge</p>
-                  <div className="mb-4">{contextChips("lg")}</div>
-                  <div className={`relative h-80 w-full overflow-hidden ${showMonthAxis ? "pb-6" : ""}`}>
-                    <svg className="h-full w-full" viewBox="0 0 1000 200" preserveAspectRatio="none">
-                      {chartSvgContent("areaGradientD", true)}
+            {selectedSignal && availableSignalsInRange.some((signal) => signal.id === selectedSignal) && (
+              <div className="rounded-[20px] bg-white p-5 shadow-[0_6px_20px_rgba(48,40,49,0.05)]">
+                <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#756B75]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-[2px] w-4 rounded-full bg-[#92A58C]" />
+                    {selectedSignalLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#63465E]" />
+                    Anfallstag
+                  </span>
+                  <span>Skala 1–10</span>
+                </div>
+
+                {chartPoints.length === 0 ? (
+                  <p className="py-10 text-center text-[13px] text-[#756B75]">
+                    Für dieses Befinden gibt es in diesem Zeitraum noch keine Werte.
+                  </p>
+                ) : (
+                  <div className={isMobile ? "overflow-x-auto" : undefined}>
+                    <svg
+                      className={`h-56 w-full ${isMobile ? "min-w-[560px]" : ""}`}
+                      viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+                      role="img"
+                      aria-label={`${selectedSignalLabel} im Vergleich mit Anfallstagen`}
+                    >
+                      {[1, 5, 10].map((tick) => {
+                        const y = ratingToY(tick);
+                        return (
+                          <g key={tick}>
+                            <line
+                              x1={CHART_PAD.l}
+                              x2={CHART_W - CHART_PAD.r}
+                              y1={y}
+                              y2={y}
+                              stroke="#EDE5EC"
+                              strokeWidth="1"
+                            />
+                            <text x={CHART_PAD.l - 8} y={y + 4} textAnchor="end" fill="#756B75" fontSize="12">
+                              {tick}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {chartDays.map((day, index) => {
+                        const key = format(day, "yyyy-MM-dd");
+                        if (!seizureDaySet.has(key)) return null;
+                        const x = dayToX(index, chartDays.length);
+                        return (
+                          <g key={`seizure-${key}`}>
+                            <line
+                              x1={x}
+                              x2={x}
+                              y1={CHART_PAD.t}
+                              y2={CHART_H - CHART_PAD.b}
+                              stroke="#63465E"
+                              strokeWidth="1.5"
+                              strokeDasharray="4 4"
+                              opacity="0.35"
+                            />
+                            <circle cx={x} cy={CHART_H - CHART_PAD.b + 10} r="4" fill="#63465E" />
+                          </g>
+                        );
+                      })}
+                      {chartSegments.map((segment, segmentIndex) => (
+                        segment.length > 1 ? (
+                          <polyline
+                            key={`line-${segmentIndex}`}
+                            fill="none"
+                            stroke="#92A58C"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            points={segment.map((point) => `${point.x},${point.y}`).join(" ")}
+                          />
+                        ) : null
+                      ))}
+                      {chartPoints.map((point) => (
+                        <circle key={point.key} cx={point.x} cy={point.y} r="4.5" fill="#92A58C" />
+                      ))}
+                      {xTickIndexes.map((index) => {
+                        const day = chartDays[index];
+                        const x = dayToX(index, chartDays.length);
+                        const label = timeRange === "6m" || timeRange === "1y"
+                          ? format(day, "MMM", { locale: de })
+                          : format(day, "d.M.", { locale: de });
+                        return (
+                          <text key={`tick-${index}`} x={x} y={CHART_H - 8} textAnchor="middle" fill="#756B75" fontSize="11">
+                            {label}
+                          </text>
+                        );
+                      })}
                     </svg>
-                    {monthAxisOverlay}
                   </div>
-                  <div className="mt-4">{chartLegend}</div>
-                </div>
-              ) : (
-                <div className="rounded-none border-y border-[#DDDDDD] bg-white p-8">
-                  {emptyChartState("h-80")}
-                </div>
-              )}
-            </div>
-            <div className="mx-auto max-w-4xl">{insightBanner}</div>
-          </div>
-        )}
+                )}
 
-        {/* PDF-Exporte */}
-        <div className="mx-auto max-w-4xl px-4 pt-4 pb-4 sm:px-6 lg:px-8">
-          <p className="text-[11px] font-medium text-[#4E6A60] mb-2">Für den Arztbesuch</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportSeizureSummaryPdf}
-              disabled={isExportingSeizurePdf}
-              className="rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] font-medium text-[#756B75] transition-colors hover:bg-[#EDE5EC] disabled:opacity-50"
-            >
-              {isExportingSeizurePdf ? "Exportiere…" : "Anfälle (PDF)"}
-            </button>
-            {availableSignalsInRange.length > 0 && timeRange !== "7d" && (
+                {comparisonSummary && (
+                  <p className="mt-4 text-[13px] leading-relaxed text-[#302831]">{comparisonSummary}</p>
+                )}
+                {insightFootnote && seizuresInRange.length < MIN_SEIZURES_FOR_INSIGHT && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-[#756B75]">{insightFootnote}</p>
+                )}
+                <p className="mt-2 text-[11px] text-[#756B75]">
+                  {t("Die Darstellung beschreibt ausschließlich deine selbst erfassten Angaben.")}
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-[20px] bg-white p-5 shadow-[0_6px_20px_rgba(48,40,49,0.05)]">
+            <h2 className="mb-1 text-[15px] font-medium text-[#302831]">Für den Arztbesuch</h2>
+            <p className="mb-4 text-[12px] text-[#756B75]">Die Übersicht als PDF mitnehmen.</p>
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleExportPdf}
-                disabled={isExportingPdf}
-                className="rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] font-medium text-[#756B75] transition-colors hover:bg-[#EDE5EC] disabled:opacity-50"
+                onClick={handleExportSeizureSummaryPdf}
+                disabled={isExportingSeizurePdf}
+                className="rounded-full bg-[#63465E] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#51394D] disabled:opacity-50"
               >
-                {isExportingPdf ? "Exportiere…" : "Verlaufskurven (PDF)"}
+                {isExportingSeizurePdf ? "Exportiere…" : "Anfallsübersicht"}
               </button>
-            )}
-            {availableSignalsInRange.length > 0 && timeRange === "7d" && (
-              <span className="text-[11px] text-[#4E6A60]">ab 30 Tagen verfügbar</span>
-            )}
-          </div>
+              {availableSignalsInRange.length > 0 && timeRange !== "7d" && (
+                <button
+                  type="button"
+                  onClick={handleExportPdf}
+                  disabled={isExportingPdf}
+                  className="rounded-full border border-[#DDDDDD] bg-white px-4 py-2 text-[13px] font-medium text-[#302831] transition hover:bg-[#EDE5EC] disabled:opacity-50"
+                >
+                  {isExportingPdf ? "Exportiere…" : "Befinden-Verläufe"}
+                </button>
+              )}
+              {availableSignalsInRange.length > 0 && timeRange === "7d" && (
+                <span className="text-[12px] text-[#756B75]">Befinden-Verläufe gibt es ab 30 Tagen.</span>
+              )}
+            </div>
+          </section>
         </div>
 
-        {/* Datenschutz-Footer */}
         <div className="mx-auto max-w-4xl px-4 pt-6 pb-10 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-[11px]">
             <svg className="h-3.5 w-3.5 flex-shrink-0 text-[#63465E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
