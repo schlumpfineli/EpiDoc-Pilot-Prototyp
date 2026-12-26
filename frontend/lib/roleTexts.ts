@@ -11,6 +11,7 @@
 export const caregiverTexts: Readonly<Record<string, string>> = {
   // ─── Navigation ───────────────────────────────────────────────────────────
   "Wie geht es dir?": "Wie geht es der Person?",
+  "Wie geht es dir heute?": "Wie geht es der Person heute?",
 
   // ─── Befinden-Seite ───────────────────────────────────────────────────────
   "Erfasse dein Befinden täglich. Detaillierte Werte und Muster findest du in der Analyse.":
@@ -33,6 +34,8 @@ export const caregiverTexts: Readonly<Record<string, string>> = {
     "Bitte schreiben Sie etwas, bevor Sie speichern.",
   "Wähle einen Tag aus dem Kalender aus, um Anfälle einzutragen oder bereits erfasste Anfälle anzuzeigen.":
     "Wählen Sie einen Tag aus, um Anfälle einzutragen oder anzuzeigen.",
+  "Tippe auf einen Tag, um einen Anfall einzutragen.":
+    "Tippen Sie auf einen Tag, um einen Anfall einzutragen.",
   "Hast du es vorher gespürt?": "Hat die Person es vorher gespürt?",
   "Wie ging es dir danach?": "Wie ging es der Person danach?",
   "Bitte wähle einen Anfallstyp aus der Liste oder gib einen eigenen Typ ein.":
@@ -44,6 +47,7 @@ export const caregiverTexts: Readonly<Record<string, string>> = {
   "Mögliche Zusammenhänge zwischen Anfällen und deinem Befinden erkennen":
     "Mögliche Zusammenhänge zwischen Anfällen und dem Befinden erkennen",
   "Vergleiche Anfälle mit:": "Anfälle vergleichen mit:",
+  "Mit Befinden vergleichen": "Mit dem Befinden vergleichen",
 
   // ─── Profil-Seite ─────────────────────────────────────────────────────────
   "Mein Profil": "Profil der betreuten Person",

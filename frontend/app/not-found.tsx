@@ -25,7 +25,7 @@ export default function NotFound() {
               Zur Startseite
             </Button>
           </Link>
-          <Link href="/diary">
+          <Link href="/diary/anfaelle">
             <Button variant="secondary">
               Zum Tagebuch
             </Button>

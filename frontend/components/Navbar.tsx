@@ -80,7 +80,7 @@ type NavTab = {
 // ─── Tab Definitions (single source of truth) ───────────────────────────────
 
 const TAB_DEFS: NavTab[] = [
-  { href: '/diary',       label: 'Tagebuch',    icon: BookIcon,  type: 'functional' },
+  { href: '/diary/anfaelle', label: 'Tagebuch', icon: BookIcon,  type: 'functional' },
   { href: '/befinden',    label: 'Heute',       icon: HeartIcon, type: 'emotional' },
   { href: '/medikamente', label: 'Medikamente', icon: PillIcon,  type: 'functional' },
   { href: '/verlauf',     label: 'Analyse',     icon: ChartIcon, type: 'analytical' },
@@ -118,7 +118,12 @@ export function Navbar() {
   if (PUBLIC_ROUTES.some(r => pathname.startsWith(r))) return null;
 
   const handleLogout = () => { setMenuOpen(false); logout(); };
-  const isActive = (path: string) => pathname === path || pathname.startsWith(path + '/');
+  const isActive = (path: string) => {
+    if (path === '/diary/anfaelle' || path.startsWith('/diary')) {
+      return pathname === '/diary' || pathname.startsWith('/diary/');
+    }
+    return pathname === path || pathname.startsWith(path + '/');
+  };
 
   const tabIconColor = (active: boolean, emotional: boolean) =>
     active ? (emotional ? C.emotional : C.iconActive) : C.inactive;
@@ -139,7 +144,7 @@ export function Navbar() {
       >
         <div className="mx-auto max-w-7xl px-6">
           <div className="flex h-14 items-center justify-between">
-            <Link href={user ? '/diary' : '/'} className="flex items-center gap-2">
+            <Link href={user ? '/befinden' : '/'} className="flex items-center gap-2">
               <BrandLogo size={28} textSize="text-[15px]" />
             </Link>
 
@@ -190,7 +195,7 @@ export function Navbar() {
       >
         <div className="mx-auto max-w-4xl px-4">
           <div className="flex h-12 items-center justify-between">
-            <Link href={user ? '/diary' : '/'} className="flex items-center gap-2">
+            <Link href={user ? '/befinden' : '/'} className="flex items-center gap-2">
               <BrandLogo size={26} textSize="text-[14px]" />
             </Link>
 

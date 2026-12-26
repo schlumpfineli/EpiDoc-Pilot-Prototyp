@@ -382,8 +382,7 @@ export default function MedikamentePage() {
           {/* ── Active Medications ── */}
           {tab === "active" && (
             <>
-              <div className="flex items-center justify-between mb-[var(--spacing-m)]">
-                <h2 className="section-label">Aktuelle Medikamente</h2>
+              <div className="flex items-center justify-end mb-[var(--spacing-m)]">
                 <button type="button" onClick={openAddForm} className="flex items-center gap-[3px] text-[13px] text-[#63465E] hover:text-[#51394D] transition">
                   <PlusIcon /> Hinzufügen
                 </button>

@@ -24,7 +24,7 @@ export default function Home() {
     }
     if (!isLoading) {
       if (isAuthenticated) {
-        router.push("/diary");
+        router.push("/befinden");
       } else {
         router.push("/login");
       }

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { de } from "date-fns/locale";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { befindenApi, Befinden } from "@/lib/api";
+import { befindenApi, journalApi, seizureApi, Befinden } from "@/lib/api";
 import { toastService } from "@/components/ui";
 import { Calendar } from "@/components/ui/Calendar";
 import { useRoleText } from "@/lib/hooks/useRoleText";
@@ -76,6 +77,9 @@ export default function BefindenPage() {
   const [allHistory, setAllHistory] = useState<Befinden[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState<Record<string, boolean>>({});
+  const [todaySeizureCount, setTodaySeizureCount] = useState(0);
+  const [todayJournalCount, setTodayJournalCount] = useState(0);
+  const [preciseTimeItems, setPreciseTimeItems] = useState<Record<string, boolean>>({});
   
   // Undo-Funktionalität
   const [undoState, setUndoState] = useState<{
@@ -154,6 +158,22 @@ export default function BefindenPage() {
     loadAllHistory();
   }, [selectedDate]);
 
+  useEffect(() => {
+    const today = format(new Date(), "yyyy-MM-dd");
+    seizureApi.getAll({ date: today })
+      .then((response) => setTodaySeizureCount((response.data || []).length))
+      .catch(() => setTodaySeizureCount(0));
+    journalApi.getAll()
+      .then((response) => {
+        const count = (response.data || []).filter((entry) => {
+          if (!entry?.created_at) return false;
+          return format(parseISO(entry.created_at), "yyyy-MM-dd") === today;
+        }).length;
+        setTodayJournalCount(count);
+      })
+      .catch(() => setTodayJournalCount(0));
+  }, []);
+
   // Refetch bei Rückkehr zur Seite (Tab-Wechsel oder Navigation zurück)
   useEffect(() => {
     const onVisible = () => {
@@ -224,14 +244,24 @@ export default function BefindenPage() {
       e.preventDefault();
       e.stopPropagation();
     }
-    setExpandedItems((prev) => ({
-      ...prev,
-      [itemId]: !prev[itemId],
-    }));
-    setExpandedTimeSlots((prev) => ({
-      ...prev,
-      [itemId]: null,
-    }));
+    setExpandedItems((prev) => {
+      const willOpen = !prev[itemId];
+      setExpandedTimeSlots((slots) => ({
+        ...slots,
+        [itemId]: willOpen ? "allDay" : null,
+      }));
+      if (!willOpen) {
+        setPreciseTimeItems((precise) => {
+          const next = { ...precise };
+          delete next[itemId];
+          return next;
+        });
+      }
+      return {
+        ...prev,
+        [itemId]: willOpen,
+      };
+    });
   };
 
   // Toggle Tageszeit
@@ -529,13 +559,6 @@ export default function BefindenPage() {
     return 'text-[#756B75]';
   };
 
-  const getSliderStyle = (rating: number | null): React.CSSProperties => {
-    const percentage = rating === null ? 50 : ((rating - 1) / 9) * 100;
-    return {
-      '--slider-fill-percentage': `${percentage}%`,
-    } as React.CSSProperties;
-  };
-
   // Render Rating Scale (wiederverwendbar für alle Items)
   const renderRatingScale = (itemId: string, selectedTimeSlot: TimeOfDay | 'allDay') => {
     const isAllDay = selectedTimeSlot === 'allDay';
@@ -633,33 +656,6 @@ export default function BefindenPage() {
             );
           })}
         </div>
-
-        <input
-          type="range"
-          min={1}
-          max={10}
-          value={tempRating ?? 5}
-          onChange={(e) => {
-            const value = Number.parseInt(e.target.value, 10);
-            if (isAllDay) {
-              setTempRatings((prev) => ({
-                ...prev,
-                [itemId]: {
-                  ...prev[itemId],
-                  allDay: value,
-                  morning: value,
-                  noon: value,
-                  evening: value,
-                },
-              }));
-            } else {
-              handleRatingChange(itemId, timeOfDay, value);
-            }
-          }}
-          disabled={isSaving}
-          style={getSliderStyle(tempRating)}
-          className={`rating-slider ${existingRating !== null ? 'rating-slider--editing-saved' : ''}`}
-        />
 
         {tempRating !== null && (
           <div className="flex flex-col items-center gap-0.5 pt-2 transition-opacity duration-150 ease-out">
@@ -901,26 +897,59 @@ export default function BefindenPage() {
   );
 
   const renderTimeSlotsPanel = (itemId: string) => {
-    const selectedTimeSlot = expandedTimeSlots[itemId] || null;
+    const precise = !!preciseTimeItems[itemId];
+    const selectedTimeSlot = precise ? (expandedTimeSlots[itemId] && expandedTimeSlots[itemId] !== "allDay" ? expandedTimeSlots[itemId] : null) : "allDay";
+    const daySlots = TIME_SLOTS.filter((slot) => slot.id !== "allDay");
     return (
       <div className="border-t border-background-200/40 p-5">
-        <p className="text-[11px] text-[#756B75] mb-3">Wann war das?</p>
-        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {TIME_SLOTS.map((slot) => {
-            const isSelected = selectedTimeSlot === slot.id;
-            const hasEntry = hasEntryForSlot(itemId, slot.id);
-            return (
-              <button key={slot.id} type="button" onClick={() => toggleTimeSlot(itemId, slot.id)}
-                className={getChipClass(isSelected, hasEntry)}
-                title={getTimeSlotLabel(slot.id)}
-              >
-                {getTimeSlotIcon(slot.id)}
-                <span className="text-[10px] font-medium leading-none">{getTimeSlotLabel(slot.id)}</span>
-              </button>
-            );
-          })}
-        </div>
-        {selectedTimeSlot && renderRatingScale(itemId, selectedTimeSlot)}
+        {!precise && renderRatingScale(itemId, "allDay")}
+        {!precise && (
+          <button
+            type="button"
+            onClick={() => {
+              setPreciseTimeItems((prev) => ({ ...prev, [itemId]: true }));
+              setExpandedTimeSlots((prev) => ({ ...prev, [itemId]: null }));
+            }}
+            className="mt-4 text-[13px] text-[#756B75] hover:text-[#302831] transition"
+          >
+            Genauer nach Tageszeit
+          </button>
+        )}
+        {precise && (
+          <>
+            <p className="text-[11px] text-[#756B75] mb-3">Wann war das?</p>
+            <div className="mb-4 grid grid-cols-3 gap-2">
+              {daySlots.map((slot) => {
+                const isSelected = selectedTimeSlot === slot.id;
+                const hasEntry = hasEntryForSlot(itemId, slot.id);
+                return (
+                  <button key={slot.id} type="button" onClick={() => toggleTimeSlot(itemId, slot.id)}
+                    className={getChipClass(isSelected, hasEntry)}
+                    title={getTimeSlotLabel(slot.id)}
+                  >
+                    {getTimeSlotIcon(slot.id)}
+                    <span className="text-[10px] font-medium leading-none">{getTimeSlotLabel(slot.id)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {selectedTimeSlot && renderRatingScale(itemId, selectedTimeSlot)}
+            <button
+              type="button"
+              onClick={() => {
+                setPreciseTimeItems((prev) => {
+                  const next = { ...prev };
+                  delete next[itemId];
+                  return next;
+                });
+                setExpandedTimeSlots((prev) => ({ ...prev, [itemId]: "allDay" }));
+              }}
+              className="mt-3 text-[13px] text-[#756B75] hover:text-[#302831] transition"
+            >
+              Zurück zu ganzer Tag
+            </button>
+          </>
+        )}
       </div>
     );
   };
@@ -944,6 +973,35 @@ export default function BefindenPage() {
         </div>
 
         <div className="mx-auto max-w-4xl px-4 pb-6 sm:px-6 lg:px-8">
+          <div className="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Link
+              href="/diary/anfaelle?heute=1"
+              data-testid="heute-anfall"
+              className="rounded-2xl bg-white px-4 py-3 text-center text-[14px] font-medium text-[#302831] transition hover:bg-[#EDE5EC]"
+            >
+              {t("Anfall eintragen")}
+            </Link>
+            <Link
+              href="/diary/gedanken"
+              data-testid="heute-gedanken"
+              className="rounded-2xl bg-white px-4 py-3 text-center text-[14px] font-medium text-[#302831] transition hover:bg-[#EDE5EC]"
+            >
+              {t("Gedanken schreiben")}
+            </Link>
+          </div>
+          {(history.length > 0 || todaySeizureCount > 0 || todayJournalCount > 0) && format(selectedDate, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd") && (
+            <p className="mb-6 text-center text-[13px] text-[#756B75]">
+              {[
+                history.length > 0 ? `${new Set(history.map((entry) => entry.symptom_id)).size} Symptome erfasst` : null,
+                todaySeizureCount > 0 ? `${todaySeizureCount} ${todaySeizureCount === 1 ? "Anfall" : "Anfälle"}` : null,
+                todayJournalCount > 0 ? `${todayJournalCount} ${todayJournalCount === 1 ? "Gedanke" : "Gedanken"}` : null,
+              ].filter(Boolean).join(" · ")}
+              {" · "}
+              <Link href="/diary/anfaelle" className="text-[#63465E] underline underline-offset-2">
+                Zum Tagebuch
+              </Link>
+            </p>
+          )}
 
           {/* Datumsauswahl */}
           <div className="mb-8">
@@ -953,6 +1011,7 @@ export default function BefindenPage() {
                 setSelectedDate(parseISO(dateStr));
                 setExpandedItems({});
                 setExpandedTimeSlots({});
+                setPreciseTimeItems({});
               }}
               maxDate={new Date()}
             />

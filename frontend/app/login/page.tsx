@@ -65,7 +65,7 @@ function LoginForm() {
         window.dispatchEvent(new Event("auth-changed"));
       }
       
-      router.push('/diary');
+      router.push('/befinden');
     } catch (err) {
       setApiError(extractApiError(err, "Login fehlgeschlagen. Bitte überprüfe deine Zugangsdaten."));
     }
@@ -149,7 +149,7 @@ function LoginForm() {
                 if (typeof window !== "undefined") {
                   window.dispatchEvent(new Event("auth-changed"));
                 }
-                router.push("/diary");
+                router.push("/befinden");
               } catch (err) {
                 setApiError(extractApiError(err, "Fingerabdruck-Login fehlgeschlagen. Bitte mit Passwort anmelden."));
               } finally {

@@ -490,6 +490,8 @@ export default function DiaryPage() {
   const [journalDays, setJournalDays] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [showMoreDetails, setShowMoreDetails] = useState(false);
+  const openedTodayFromQuery = useRef(false);
 
   // Eigene Auffälligkeiten/Auslöser, die zur Auswahlliste hinzugekommen sind
   const [customOptions, setCustomOptions] = useState<SeizureCustomOptions>(EMPTY_CUSTOM_OPTIONS);
@@ -911,18 +913,7 @@ export default function DiaryPage() {
     setCurrentDate(addMonths(currentDate, 1));
   };
 
-  const monthNavRef = useRef<HTMLButtonElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
-  const handleMonthNavClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const btn = monthNavRef.current;
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const third = rect.width / 3;
-    if (x < third) handlePreviousMonth();
-    else if (x > rect.width - third) handleNextMonth();
-    else setCurrentDate(new Date());
-  };
 
   const openNewEntryForm = (day: Date) => {
     const dayKey = format(day, "yyyy-MM-dd");
@@ -951,6 +942,7 @@ export default function DiaryPage() {
       emergencyMedDose: "",
       video: null,
     });
+    setShowMoreDetails(false);
     setIsModalOpen(true);
   };
 
@@ -961,6 +953,18 @@ export default function DiaryPage() {
     });
     openNewEntryForm(day);
   };
+
+  useEffect(() => {
+    if (isLoading || openedTodayFromQuery.current) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("heute") !== "1") return;
+    openedTodayFromQuery.current = true;
+    handleDayClick(new Date());
+    window.history.replaceState({}, "", "/diary/anfaelle");
+    // Nur nach dem Laden auslösen, damit der heutige Tag einmal geöffnet wird.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading]);
 
   // Funktion zum Löschen eines einzelnen Anfalls
   const handleDeleteSeizure = async (seizureId: number | undefined, date: Date) => {
@@ -1081,6 +1085,15 @@ export default function DiaryPage() {
         emergencyMed: seizureData.emergencyMed === "yes" ? "ja" : (seizureData.emergencyMed === "no" ? "nein" : seizureData.emergencyMed || ""),
       });
       setViewingDate(date);
+      setShowMoreDetails(
+        Boolean(
+          seizureData.feltBefore ||
+          (seizureData.afterEffects && seizureData.afterEffects.length > 0) ||
+          seizureData.customAfterEffects ||
+          (seizureData.triggers && seizureData.triggers.length > 0) ||
+          seizureData.customTriggers
+        )
+      );
       setIsModalOpen(true);
     }
   };
@@ -1298,47 +1311,36 @@ export default function DiaryPage() {
         </div>
 
         <div className="relative z-10 w-full">
-          {/* Month Navigation – ein Button für die ganze Leiste (Klickposition: links=zurück, Mitte=heute, rechts=vor) */}
-          <button
-            ref={monthNavRef}
-            type="button"
-            onClick={handleMonthNavClick}
-            className="flex w-fit max-w-full items-center gap-1 rounded-full bg-[#EDE5EC] px-1 py-[3px] transition hover:bg-[#DDDDDD] focus-visible:outline focus-visible:ring-2 focus-visible:ring-primary-200"
-            aria-label="Monat wechseln: links vorheriger, Mitte aktueller Monat, rechts nächster"
-          >
-            <span
-              aria-hidden
+          <div className="flex w-fit max-w-full items-center gap-1 rounded-full bg-[#EDE5EC] px-1 py-[3px]">
+            <button
+              type="button"
+              onClick={handlePreviousMonth}
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[#756B75] hover:text-[#302831] transition-colors"
+              aria-label="Vorheriger Monat"
             >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 19l-7-7 7-7" />
               </svg>
-            </span>
-            <span
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentDate(new Date())}
               className="min-w-[9rem] px-2 text-center text-[13px] font-medium text-[#302831]"
-              aria-hidden
+              aria-label="Aktueller Monat"
             >
               {format(currentDate, "MMMM yyyy", { locale: de })}
-            </span>
-            <span
+            </button>
+            <button
+              type="button"
+              onClick={handleNextMonth}
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[#756B75] hover:text-[#302831] transition-colors"
-              aria-hidden
+              aria-label="Nächster Monat"
             >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5l7 7-7 7" />
               </svg>
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
 
         {/* Calendar Grid */}
@@ -1414,16 +1416,16 @@ export default function DiaryPage() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-[6px] w-[6px] rounded-full bg-[#A66B13]" />
-            Notfallmedi
+            Notfallmedikament
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-[6px] w-[6px] rounded-full bg-[#92A58C]" />
-            Tagebucheintrag
+            Gedanken
           </span>
         </div>
 
         <p className="text-body-small text-foreground-600 text-center px-[var(--spacing-m)] mt-[var(--spacing-s)]">
-          {t("Tippe auf einen Tag, um einen Eintrag zu erstellen – auch wenn an diesem Tag schon etwas steht.")}
+          {t("Tippe auf einen Tag, um einen Anfall einzutragen.")}
         </p>
 
         <div className="mx-auto mt-4 w-fit max-w-full rounded-2xl bg-white px-4 py-3">
@@ -1437,7 +1439,7 @@ export default function DiaryPage() {
             </div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-[15px] font-semibold text-[#A66B13]">{monthlyStats.totalEmergencyMeds}</span>
-              <span className="text-[12px] text-[#756B75]">Notfallmedis</span>
+              <span className="text-[12px] text-[#756B75]">Notfallmedikamente</span>
             </div>
           </div>
           {monthlyStats.emergencyDates.length > 0 && (
@@ -1905,79 +1907,6 @@ export default function DiaryPage() {
                 )}
               </FormSection>
 
-              <FormSection title="Wie hast du den Anfall wahrgenommen?">
-              {/* Hast du es vorher gespürt? */}
-              <div className="space-y-[var(--spacing-xs)]">
-                <FormFieldLabel>{t("Hast du es vorher gespürt?")}</FormFieldLabel>
-                <div className="flex gap-[var(--spacing-s)]">
-                  <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
-                    <input
-                      type="radio"
-                      name="feltBefore"
-                      value="ja"
-                      checked={formData.feltBefore === "ja"}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          feltBefore: e.target.value,
-                        }))
-                      }
-                      className="h-4 w-4 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-[13px] text-[#302831]">Ja</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
-                    <input
-                      type="radio"
-                      name="feltBefore"
-                      value="nein"
-                      checked={formData.feltBefore === "nein"}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          feltBefore: e.target.value,
-                        }))
-                      }
-                      className="h-4 w-4 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-[13px] text-[#302831]">Nein</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Wie ging es dir danach? */}
-              <div className="space-y-[var(--spacing-xs)]">
-                <FormFieldLabel>{t("Wie ging es dir danach?")}</FormFieldLabel>
-                <ChoiceChips
-                  options={afterEffectsChoices}
-                  selected={Array.isArray(formData.afterEffects) ? formData.afterEffects : []}
-                  onToggle={handleAfterEffectChange}
-                  customLabels={customAfterEffectLabels}
-                  onRemoveCustom={(option) => handleRemoveCustomOption("after_effect", option)}
-                />
-                <CustomOptionAdder
-                  placeholder="Optional: eigene Angabe"
-                  onAdd={(raw) => addCustomOptionToList("after_effect", raw)}
-                />
-              </div>
-
-              {/* Mögliche Auslöser */}
-              <div className="space-y-[var(--spacing-xs)]">
-                <FormFieldLabel>Mögliche Auslöser</FormFieldLabel>
-                <ChoiceChips
-                  options={triggerChoices}
-                  selected={Array.isArray(formData.triggers) ? formData.triggers : []}
-                  onToggle={handleTriggerChange}
-                  customLabels={customTriggerLabels}
-                  onRemoveCustom={(option) => handleRemoveCustomOption("trigger", option)}
-                />
-                <CustomOptionAdder
-                  placeholder="Optional: eigene Angabe"
-                  onAdd={(raw) => addCustomOptionToList("trigger", raw)}
-                />
-              </div>
-              </FormSection>
-
               <FormSection title="Behandlung">
               {/* Notfallmedikament eingenommen? */}
               <div className="space-y-[var(--spacing-xs)]">
@@ -2057,14 +1986,92 @@ export default function DiaryPage() {
                   </div>
                 )}
               </div>
+              </FormSection>
 
-              <div className="space-y-[var(--spacing-xs)]" data-testid="video-unavailable">
-                <FormFieldLabel>Video</FormFieldLabel>
-                <p className="rounded-xl border border-[#DDDDDD] bg-[#F8F6F8] px-4 py-3 text-[13px] text-[#756B75]">
-                  Video-Upload ist im Pilot noch nicht verfügbar.
-                </p>
+              <button
+                type="button"
+                onClick={() => setShowMoreDetails((prev) => !prev)}
+                className="flex w-full items-center justify-between rounded-xl bg-[#F8F6F8] px-4 py-3 text-left text-[13px] font-medium text-[#302831]"
+                aria-expanded={showMoreDetails}
+              >
+                Weitere Angaben
+                <span className="text-[#756B75]">{showMoreDetails ? "Weniger" : "Optional"}</span>
+              </button>
+
+              {showMoreDetails && (
+              <FormSection title="Wie hast du den Anfall wahrgenommen?">
+              {/* Hast du es vorher gespürt? */}
+              <div className="space-y-[var(--spacing-xs)]">
+                <FormFieldLabel>{t("Hast du es vorher gespürt?")}</FormFieldLabel>
+                <div className="flex gap-[var(--spacing-s)]">
+                  <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
+                    <input
+                      type="radio"
+                      name="feltBefore"
+                      value="ja"
+                      checked={formData.feltBefore === "ja"}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          feltBefore: e.target.value,
+                        }))
+                      }
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-[13px] text-[#302831]">Ja</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
+                    <input
+                      type="radio"
+                      name="feltBefore"
+                      value="nein"
+                      checked={formData.feltBefore === "nein"}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          feltBefore: e.target.value,
+                        }))
+                      }
+                      className="h-4 w-4 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-[13px] text-[#302831]">Nein</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Wie ging es dir danach? */}
+              <div className="space-y-[var(--spacing-xs)]">
+                <FormFieldLabel>{t("Wie ging es dir danach?")}</FormFieldLabel>
+                <ChoiceChips
+                  options={afterEffectsChoices}
+                  selected={Array.isArray(formData.afterEffects) ? formData.afterEffects : []}
+                  onToggle={handleAfterEffectChange}
+                  customLabels={customAfterEffectLabels}
+                  onRemoveCustom={(option) => handleRemoveCustomOption("after_effect", option)}
+                />
+                <CustomOptionAdder
+                  placeholder="Optional: eigene Angabe"
+                  onAdd={(raw) => addCustomOptionToList("after_effect", raw)}
+                />
+              </div>
+
+              {/* Mögliche Auslöser */}
+              <div className="space-y-[var(--spacing-xs)]">
+                <FormFieldLabel>Mögliche Auslöser</FormFieldLabel>
+                <ChoiceChips
+                  options={triggerChoices}
+                  selected={Array.isArray(formData.triggers) ? formData.triggers : []}
+                  onToggle={handleTriggerChange}
+                  customLabels={customTriggerLabels}
+                  onRemoveCustom={(option) => handleRemoveCustomOption("trigger", option)}
+                />
+                <CustomOptionAdder
+                  placeholder="Optional: eigene Angabe"
+                  onAdd={(raw) => addCustomOptionToList("trigger", raw)}
+                />
               </div>
               </FormSection>
+              )}
 
               <div className="flex flex-wrap items-center justify-end gap-2 pt-[var(--spacing-s)] border-t border-background-200/40 mt-[var(--spacing-xs)]">
                 <button

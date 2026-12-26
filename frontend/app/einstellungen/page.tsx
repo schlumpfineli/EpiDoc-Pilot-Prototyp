@@ -14,7 +14,6 @@ import {
 import { toastService } from "@/components/ui";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useRoleText } from "@/lib/hooks/useRoleText";
-import { LEGAL_OPERATOR } from "@/lib/legal";
 import { useRouter } from "next/navigation";
 import { format, parseISO, subMonths, eachDayOfInterval, isSameDay } from "date-fns";
 import { de } from "date-fns/locale";
@@ -1039,9 +1038,7 @@ export default function EinstellungenPage() {
                     </div>
                   </div>
                   <div className="text-[11px] text-foreground-500 space-y-1 leading-relaxed">
-                    <p>Deine Daten werden vertraulich behandelt und ausschliesslich für die Funktionalität der App verwendet. Es findet keine Weitergabe an Dritte zu Werbezwecken statt. Hosting erfolgt über Vercel und Railway.</p>
-                    <p>Die Verbindung läuft über HTTPS. Passwörter werden gehasht gespeichert. Gesundheitsdaten sind nur mit deinem Login über die API zugänglich; sie werden in der Datenbank nicht feldweise verschlüsselt. Du kannst deine Daten exportieren oder dein Konto vollständig löschen.</p>
-                    <p>Die Datenverarbeitung erfolgt in Übereinstimmung mit dem Schweizer Datenschutzgesetz (DSG) und der DSGVO.</p>
+                    <p>Deine Daten bleiben privat. Du kannst sie exportieren oder dein Konto löschen.</p>
                     <p>
                       <a href="/datenschutz" className="text-[#63465E] underline underline-offset-2">Vollständige Datenschutzerklärung</a>
                       {" · "}
@@ -1054,20 +1051,10 @@ export default function EinstellungenPage() {
               <SectionCard icon={<IconScale className="w-5 h-5" />} title="Nutzungsbedingungen">
                 <div className="space-y-[var(--spacing-s)]">
                   <div className="text-[11px] text-foreground-500 space-y-1 leading-relaxed">
-                    <p>Die Nutzung von EpiDoc ist freiwillig und kostenlos. Die App befindet sich im Pilotstadium und kann jederzeit weiterentwickelt werden.</p>
-                    <p>Für die Richtigkeit der eingegebenen Daten bist du selbst verantwortlich. Die Betreiber übernehmen keine Haftung für Schäden aus der Nutzung der App.</p>
-                  </div>
-                  <div className="border-t border-background-200/40 pt-[var(--spacing-xs)]">
-                    <h3 className="text-[12px] font-medium text-foreground-700 mb-1">Impressum</h3>
-                    <div className="text-[11px] text-foreground-500 leading-relaxed">
-                      <p>EpiDoc – Digitales Epilepsie-Tagebuch (Prototyp/Pilot)</p>
-                      <p>{LEGAL_OPERATOR.name}</p>
-                      <p>{LEGAL_OPERATOR.street}, {LEGAL_OPERATOR.zipCity}, {LEGAL_OPERATOR.country}</p>
-                      <p>Kontakt: <a href={`mailto:${LEGAL_OPERATOR.email}`} className="text-[#63465E]">{LEGAL_OPERATOR.email}</a></p>
-                      <p className="mt-1">
-                        <a href="/impressum" className="text-[#63465E] underline underline-offset-2">Vollständiges Impressum</a>
-                      </p>
-                    </div>
+                    <p>Die Nutzung von EpiDoc ist freiwillig. Die App befindet sich im Pilotstadium.</p>
+                    <p>
+                      <a href="/impressum" className="text-[#63465E] underline underline-offset-2">Impressum und Kontakt</a>
+                    </p>
                   </div>
                 </div>
               </SectionCard>

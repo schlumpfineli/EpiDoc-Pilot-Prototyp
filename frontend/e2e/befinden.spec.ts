@@ -16,8 +16,10 @@ test.describe('Befinden', () => {
 
   test('Benutzer kann Befinden eintragen', async ({ page }) => {
     // Warte, bis die Seite geladen ist
-    const heading = page.locator('h1, h2').filter({ hasText: /Befinden|Gesundheitszustand|Gesundheit/i }).first();
+    const heading = page.locator('h1, h2').filter({ hasText: /Wie geht es dir heute|Befinden|Gesundheitszustand|Gesundheit/i }).first();
     await expect(heading).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('heute-anfall')).toBeVisible();
+    await expect(page.getByTestId('heute-gedanken')).toBeVisible();
 
     // Suche nach "Neuer Eintrag" oder ähnlichem Button
     const newEntryButton = page.locator('button:has-text("Neu"), button:has-text("Hinzufügen"), button:has-text("Eintrag"), a:has-text("Neu")').first();
@@ -73,7 +75,7 @@ test.describe('Befinden', () => {
 
   test('Benutzer kann Befinden-Einträge anzeigen', async ({ page }) => {
     // Warte, bis die Seite geladen ist
-    await expect(page.locator('h1')).toContainText(/Befinden|Gesundheitszustand/i);
+    await expect(page.locator('h1')).toContainText(/Wie geht es dir heute|Befinden|Gesundheitszustand/i);
 
     // Prüfe, ob Einträge angezeigt werden (falls vorhanden)
     const entries = page.locator('[data-testid="befinden-entry"]');

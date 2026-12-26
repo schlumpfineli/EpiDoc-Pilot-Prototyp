@@ -1059,6 +1059,13 @@ export default function VerlaufPage() {
 
   const selectedSignalLabel = availableSignalsInRange.find((s) => s.id === selectedSignal)?.label;
   const hasChartData = signalPoints.length > 0 || seizuresInRange.length > 0;
+  const seizureDayCount = new Set(
+    seizuresInRange.map((seizure) => {
+      const match = seizure.date.match(/^(\d{4}-\d{2}-\d{2})/);
+      return match ? match[1] : format(parseISO(seizure.date), "yyyy-MM-dd");
+    })
+  ).size;
+  const emergencyMedCount = seizuresInRange.filter((seizure) => Boolean(seizure.emergency_med)).length;
   const showMonthAxis = (timeRange === "6m" || timeRange === "1y") && monthTicks.length > 0;
 
   const chartSvgContent = (gradientId: string, withTransition = false) => (
@@ -1194,10 +1201,25 @@ export default function VerlaufPage() {
             </div>
           </div>
 
+          <div className="mb-8 grid grid-cols-3 gap-2">
+            <div className="rounded-2xl bg-white px-3 py-4 text-center">
+              <p className="text-[20px] font-semibold text-[#63465E]">{seizuresInRange.length}</p>
+              <p className="mt-1 text-[12px] text-[#756B75]">{seizuresInRange.length === 1 ? "Anfall" : "Anfälle"}</p>
+            </div>
+            <div className="rounded-2xl bg-white px-3 py-4 text-center">
+              <p className="text-[20px] font-semibold text-[#302831]">{seizureDayCount}</p>
+              <p className="mt-1 text-[12px] text-[#756B75]">{seizureDayCount === 1 ? "Tag" : "Tage"} mit Anfällen</p>
+            </div>
+            <div className="rounded-2xl bg-white px-3 py-4 text-center">
+              <p className="text-[20px] font-semibold text-[#A66B13]">{emergencyMedCount}</p>
+              <p className="mt-1 text-[12px] text-[#756B75]">Notfallmedikamente</p>
+            </div>
+          </div>
+
           {/* Signal-Auswahl */}
           <div className="relative z-20 mb-8 max-w-sm" ref={signalDropdownRef}>
             <label className="mb-1.5 block text-[15px] font-medium text-[#302831]">
-              Was möchtest du mit deinen Anfällen vergleichen?
+              {t("Mit Befinden vergleichen")}
             </label>
             <button
               type="button"
@@ -1286,12 +1308,9 @@ export default function VerlaufPage() {
           )}
 
           {!selectedSignal && (
-            <div className="px-6 py-10 text-center" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
+            <div className="px-6 py-6 text-center" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
               <p className="text-body" style={{ color: '#1F3A33' }}>
-                Wähle oben ein Symptom, um deine Einträge visuell darzustellen.
-              </p>
-              <p className="mt-2 text-[12px]" style={{ color: '#4E6A60' }}>
-                Die Darstellung zeigt deine selbst erfassten Daten im Zeitverlauf.
+                Wähle optional ein Befinden, um es mit den Anfällen zu vergleichen.
               </p>
             </div>
           )}
@@ -1325,7 +1344,7 @@ export default function VerlaufPage() {
 
         {/* PDF-Exporte */}
         <div className="mx-auto max-w-4xl px-4 pt-4 pb-4 sm:px-6 lg:px-8">
-          <p className="text-[11px] font-medium text-[#4E6A60] mb-2">Export</p>
+          <p className="text-[11px] font-medium text-[#4E6A60] mb-2">Für den Arztbesuch</p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

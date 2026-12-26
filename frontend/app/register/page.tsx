@@ -60,7 +60,7 @@ export default function RegisterPage() {
         window.dispatchEvent(new Event("auth-changed"));
       }
       
-      router.push('/diary');
+      router.push('/befinden');
     } catch (err) {
       setApiError(extractApiError(err, "Registrierung fehlgeschlagen. Bitte versuche es erneut."));
     }
