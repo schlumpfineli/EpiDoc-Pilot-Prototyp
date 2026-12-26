@@ -23,152 +23,146 @@
     --font-cabinet-grotesk: var(--font-inter);
 
     /*
-     * Semantic color mappings — Neues Farbschema
+     * Semantic color mappings — Pflaume & Salbei
      *
-     * Core:    Salbei (#B7E4C7 / #74C69D), Himmelblau (#BDE0FE / #4EA8DE)
-     * Neutral: Cremeweiß (#FEFEFA), Surface (#FFFFFF)
-     * Text:    Primary (#344E41), Secondary (#52796F), Disabled (#A8BDB4)
-     * Status:  Error (#F28482), Caution (#FFD6A5), Success (#95D5B2), Info (#90E0EF)
-     * Akzent:  CTA-Gold (#FFD166) — für visuelle Spannung
+     * Primary:   Pflaume (#63465E)
+     * Secondary: Salbei (#92A58C)
+     * Neutral:   Gebrochenes Weiss (#F8F6F8), Karten (#FFFFFF), Text (#302831 / #756B75)
+     * Status:    Success (#287A4D), Warning (#A66B13), Error (#B8323C), Neutral (#727272)
      */
 
-    /* FOREGROUND / TEXT - #344E41 (Dunkles Waldgrün)
-       50 ≈ #A8BDB4 (disabled), 400 ≈ #52796F (secondary text), 900 ≈ #344E41 (primary text) */
-    --color-foreground-50: oklch(0.77 0.02 160);
-    --color-foreground-100: oklch(0.72 0.03 160);
-    --color-foreground-200: oklch(0.67 0.03 160);
-    --color-foreground-300: oklch(0.62 0.03 160);
-    --color-foreground-400: oklch(0.52 0.04 165); /* #52796F secondary text */
-    --color-foreground-500: oklch(0.47 0.04 162);
-    --color-foreground-600: oklch(0.42 0.04 160);
-    --color-foreground-700: oklch(0.39 0.04 160);
-    --color-foreground-800: oklch(0.37 0.04 160);
-    --color-foreground-900: oklch(0.34 0.04 160); /* #344E41 base */
-    --color-foreground-950: oklch(0.28 0.03 160);
+    /* FOREGROUND / TEXT */
+    --color-foreground-50: #EDE5EC;
+    --color-foreground-100: #DACBD8;
+    --color-foreground-200: #C0A8BD;
+    --color-foreground-300: #9C7D97;
+    --color-foreground-400: #756B75;
+    --color-foreground-500: #756B75;
+    --color-foreground-600: #5E555E;
+    --color-foreground-700: #4A424A;
+    --color-foreground-800: #3B343C;
+    --color-foreground-900: #302831;
+    --color-foreground-950: #201A21;
 
-    /* BACKGROUND - #FEFEFA (Cremeweiß)
-       10 = #FFFFFF (Surface/Cards), 50 = #FEFEFA (App-Hintergrund) */
-    --color-background-10: oklch(1.00 0 0);       /* #FFFFFF — Surface, Cards, Module */
-    --color-background-25: oklch(0.998 0.003 100);
-    --color-background-50: oklch(0.995 0.005 100); /* #FEFEFA base */
-    --color-background-100: oklch(0.97 0.006 100);
-    --color-background-200: oklch(0.95 0.007 100);
-    --color-background-300: oklch(0.93 0.008 100);
-    --color-background-400: oklch(0.91 0.009 100);
-    --color-background-500: oklch(0.89 0.01 100);
-    --color-background-600: oklch(0.87 0.01 100);
-    --color-background-700: oklch(0.85 0.01 100);
-    --color-background-800: oklch(0.83 0.01 100);
-    --color-background-900: oklch(0.81 0.01 100);
-    --color-background-950: oklch(0.79 0.01 100);
+    /* BACKGROUND */
+    --color-background-10: #FFFFFF;
+    --color-background-25: #FBF9FB;
+    --color-background-50: #F8F6F8;
+    --color-background-100: #EDE5EC;
+    --color-background-200: #DDDDDD;
+    --color-background-300: #D1D1D1;
+    --color-background-400: #C4C4C4;
+    --color-background-500: #B0B0B0;
+    --color-background-600: #9A9A9A;
+    --color-background-700: #727272;
+    --color-background-800: #555555;
+    --color-background-900: #3A3A3A;
+    --color-background-950: #222222;
 
-   /* PRIMARY - Salbei-Grün — Primäre Buttons, Header, aktive Tabs, Slider
-      50 ≈ #E7F5EF, 200 ≈ #B7E4C7, 300 ≈ #95D5B2, 500 ≈ #74C69D, 600 ≈ #52B788 */
-   --color-primary-50:  oklch(0.96 0.02 158);  /* #E7F5EF — sec. Button-Hintergrund */
-   --color-primary-100: oklch(0.93 0.03 158);
-   --color-primary-200: oklch(0.88 0.06 158);  /* #B7E4C7 — helle Flächen, Card-Bg */
-   --color-primary-300: oklch(0.82 0.08 158);  /* #95D5B2 — Success-Nähe */
-   --color-primary-400: oklch(0.79 0.09 158);
-   --color-primary-500: oklch(0.76 0.10 158);  /* #74C69D — Button-Bg, aktive Zustände */
-   --color-primary-600: oklch(0.70 0.12 158);  /* #52B788 — Hover */
-   --color-primary-700: oklch(0.58 0.10 158);  /* dunkler, guter Textkontrast */
-   --color-primary-800: oklch(0.48 0.08 158);
-   --color-primary-900: oklch(0.40 0.06 158);
-   --color-primary-950: oklch(0.30 0.04 158);
-   --color-primary: oklch(0.76 0.10 158);      /* #74C69D */
-   --color-primary-light: oklch(0.88 0.06 158); /* #B7E4C7 */
+    /* PRIMARY — Pflaume */
+    --color-primary-50: #F8F6F8;
+    --color-primary-100: #EDE5EC;
+    --color-primary-200: #DACBD8;
+    --color-primary-300: #C0A8BD;
+    --color-primary-400: #9C7D97;
+    --color-primary-500: #805D7A;
+    --color-primary-600: #63465E;
+    --color-primary-700: #51394D;
+    --color-primary-800: #412E3E;
+    --color-primary-900: #302831;
+    --color-primary-950: #201A21;
+    --color-primary: #63465E;
+    --color-primary-light: #EDE5EC;
 
-   /* SECONDARY - Himmelblau — Charts, Sektionen, Highlights, Links, Icons, Progress
-      200 ≈ #BDE0FE, 500 ≈ #4EA8DE */
-   --color-secondary-50:  oklch(0.97 0.02 235);
-   --color-secondary-100: oklch(0.94 0.03 235);
-   --color-secondary-200: oklch(0.90 0.05 237); /* #BDE0FE — helle Sektionen */
-   --color-secondary-300: oklch(0.85 0.07 237);
-   --color-secondary-400: oklch(0.78 0.09 236);
-   --color-secondary-500: oklch(0.70 0.11 235); /* #4EA8DE — Links, Icons, Progress */
-   --color-secondary-600: oklch(0.62 0.10 235);
-   --color-secondary-700: oklch(0.52 0.09 235);
-   --color-secondary-800: oklch(0.42 0.07 235);
-   --color-secondary-900: oklch(0.35 0.06 235);
-   --color-secondary-950: oklch(0.28 0.04 235);
-   --color-secondary: oklch(0.70 0.11 235);     /* #4EA8DE */
-   --color-secondary-light: oklch(0.90 0.05 237); /* #BDE0FE */
+    /* SECONDARY — Salbei */
+    --color-secondary-50: #F5F7F3;
+    --color-secondary-100: #E6EBE2;
+    --color-secondary-200: #D1DCCB;
+    --color-secondary-300: #B3C2AB;
+    --color-secondary-400: #92A58C;
+    --color-secondary-500: #748D6D;
+    --color-secondary-600: #5B7455;
+    --color-secondary-700: #465B42;
+    --color-secondary-800: #384935;
+    --color-secondary-900: #2C392A;
+    --color-secondary-950: #192218;
+    --color-secondary: #92A58C;
+    --color-secondary-light: #E6EBE2;
 
-    /* ACCENT - #FFD166 (Warmes CTA-Gold) — Call-to-Action, grafische Akzente, Highlights
-       Gibt dem grün-blauen Schema visuelle Spannung und Wärme */
-    --color-accent-50:  oklch(0.98 0.04 85);
-   --color-accent-100: oklch(0.96 0.06 85);
-   --color-accent-200: oklch(0.93 0.09 85);
-   --color-accent-300: oklch(0.90 0.12 85);
-   --color-accent-400: oklch(0.87 0.14 85);    /* #FFD166 base */
-   --color-accent-500: oklch(0.80 0.13 85);
-   --color-accent-600: oklch(0.72 0.12 85);
-   --color-accent-700: oklch(0.65 0.11 85);
-   --color-accent-800: oklch(0.58 0.10 85);
-   --color-accent-900: oklch(0.50 0.09 85);
-   --color-accent-950: oklch(0.42 0.08 85);
-   --color-accent: oklch(0.87 0.14 85);         /* #FFD166 */
-   --color-accent-light: oklch(0.93 0.09 85);
+    /* ACCENT — Salbei als sparsame Akzentfarbe */
+    --color-accent-50: #F5F7F3;
+    --color-accent-100: #E6EBE2;
+    --color-accent-200: #D1DCCB;
+    --color-accent-300: #B3C2AB;
+    --color-accent-400: #92A58C;
+    --color-accent-500: #748D6D;
+    --color-accent-600: #5B7455;
+    --color-accent-700: #465B42;
+    --color-accent-800: #384935;
+    --color-accent-900: #2C392A;
+    --color-accent-950: #192218;
+    --color-accent: #92A58C;
+    --color-accent-light: #E6EBE2;
 
-    /* WARNING / ERROR - #F28482 (Gedämpftes Koralle) — Fehler, Validierung, Warnungen */
-   --color-warning-50:  oklch(0.97 0.02 22);
-   --color-warning-100: oklch(0.93 0.05 22);
-   --color-warning-200: oklch(0.88 0.07 22);
-   --color-warning-300: oklch(0.83 0.09 22);
-   --color-warning-400: oklch(0.78 0.11 22);
-   --color-warning-500: oklch(0.71 0.13 22);    /* #F28482 base */
-   --color-warning-600: oklch(0.62 0.12 22);
-   --color-warning-700: oklch(0.55 0.11 22);
-   --color-warning-800: oklch(0.48 0.10 22);
-   --color-warning-900: oklch(0.40 0.08 22);
-   --color-warning-950: oklch(0.33 0.06 22);
-   --color-warning: oklch(0.71 0.13 22);        /* #F28482 */
-   --color-warning-light: oklch(0.83 0.09 22);
+    /* WARNING / ERROR — Validierung und kritische Hinweise */
+    --color-warning-50: #F8E8EA;
+    --color-warning-100: #F1D0D3;
+    --color-warning-200: #E3A8AE;
+    --color-warning-300: #D47B83;
+    --color-warning-400: #C54F59;
+    --color-warning-500: #B8323C;
+    --color-warning-600: #B8323C;
+    --color-warning-700: #92282F;
+    --color-warning-800: #6E1E24;
+    --color-warning-900: #4A1418;
+    --color-warning-950: #2C0C0E;
+    --color-warning: #B8323C;
+    --color-warning-light: #F1D0D3;
 
-   /* INFO - #90E0EF (Soft Cyan) — Hinweise, Informationsmeldungen, sekundäre Aktionen */
-   --color-info-50:  oklch(0.97 0.02 210);
-   --color-info-100: oklch(0.95 0.03 210);
-   --color-info-200: oklch(0.92 0.05 210);
-   --color-info-300: oklch(0.89 0.06 210);
-   --color-info-400: oklch(0.86 0.07 210);      /* #90E0EF base */
-   --color-info-500: oklch(0.78 0.08 210);
-   --color-info-600: oklch(0.68 0.07 210);
-   --color-info-700: oklch(0.58 0.06 210);
-   --color-info-800: oklch(0.50 0.05 210);
-   --color-info-900: oklch(0.42 0.04 210);
-   --color-info-950: oklch(0.35 0.03 210);
-   --color-info: oklch(0.86 0.07 210);          /* #90E0EF */
-   --color-info-light: oklch(0.92 0.05 210);
+    /* INFO — gedämpfte Hinweise */
+    --color-info-50: #F5F7F3;
+    --color-info-100: #E6EBE2;
+    --color-info-200: #D1DCCB;
+    --color-info-300: #B3C2AB;
+    --color-info-400: #92A58C;
+    --color-info-500: #748D6D;
+    --color-info-600: #5B7455;
+    --color-info-700: #465B42;
+    --color-info-800: #384935;
+    --color-info-900: #2C392A;
+    --color-info-950: #192218;
+    --color-info: #727272;
+    --color-info-light: #E6EBE2;
 
-   /* SUCCESS - #95D5B2 (Weiches Grün) — Positive Bestätigungen, Erfolgsmeldungen */
-   --color-success-50:  oklch(0.96 0.02 158);
-   --color-success-100: oklch(0.93 0.04 158);
-   --color-success-200: oklch(0.88 0.06 158);
-   --color-success-300: oklch(0.82 0.08 158);   /* #95D5B2 base */
-   --color-success-400: oklch(0.75 0.09 158);
-   --color-success-500: oklch(0.68 0.10 158);
-   --color-success-600: oklch(0.58 0.09 158);
-   --color-success-700: oklch(0.50 0.08 158);
-   --color-success-800: oklch(0.42 0.06 158);
-   --color-success-900: oklch(0.35 0.05 158);
-   --color-success-950: oklch(0.28 0.04 158);
-   --color-success: oklch(0.82 0.08 158);       /* #95D5B2 */
-   --color-success-light: oklch(0.93 0.04 158);
+    /* SUCCESS */
+    --color-success-50: #E8F3EC;
+    --color-success-100: #D2E6D9;
+    --color-success-200: #A8CDB6;
+    --color-success-300: #6EAA85;
+    --color-success-400: #3E8F62;
+    --color-success-500: #287A4D;
+    --color-success-600: #287A4D;
+    --color-success-700: #1F5E3B;
+    --color-success-800: #17462C;
+    --color-success-900: #102F1E;
+    --color-success-950: #091A11;
+    --color-success: #287A4D;
+    --color-success-light: #D2E6D9;
 
-   /* CAUTION - #FFD6A5 (Warmes Apricot) — Warnhinweise (nicht-kritisch), Erinnerungen */
-   --color-caution-50:  oklch(0.98 0.02 70);
-   --color-caution-100: oklch(0.96 0.04 70);
-   --color-caution-200: oklch(0.93 0.06 70);
-   --color-caution-300: oklch(0.89 0.09 70);    /* #FFD6A5 base */
-   --color-caution-400: oklch(0.82 0.10 70);
-   --color-caution-500: oklch(0.75 0.11 70);
-   --color-caution-600: oklch(0.65 0.10 70);
-   --color-caution-700: oklch(0.58 0.09 70);
-   --color-caution-800: oklch(0.50 0.08 70);
-   --color-caution-900: oklch(0.42 0.07 70);
-   --color-caution-950: oklch(0.35 0.06 70);
-   --color-caution: oklch(0.89 0.09 70);        /* #FFD6A5 */
-   --color-caution-light: oklch(0.96 0.04 70);
+    /* CAUTION — nicht-kritische Warnungen */
+    --color-caution-50: #F8F1E6;
+    --color-caution-100: #F0E0C4;
+    --color-caution-200: #E0C089;
+    --color-caution-300: #C99445;
+    --color-caution-400: #A66B13;
+    --color-caution-500: #A66B13;
+    --color-caution-600: #8A5810;
+    --color-caution-700: #6C450C;
+    --color-caution-800: #4E3209;
+    --color-caution-900: #342106;
+    --color-caution-950: #1F1404;
+    --color-caution: #A66B13;
+    --color-caution-light: #F0E0C4;
 
     /*
      * Responsive Spacing Scale
@@ -213,9 +207,9 @@
     /*
      * Shadow Scale (medical-calm, use sparingly)
      */
-    --shadow-sm: 0 1px 2px rgba(30, 63, 52, 0.05);
-    --shadow-md: 0 4px 12px rgba(30, 63, 52, 0.08);
-    --shadow-lg: 0 8px 24px rgba(30, 63, 52, 0.10);
+    --shadow-sm: 0 1px 2px rgba(48, 40, 49, 0.05);
+    --shadow-md: 0 4px 12px rgba(48, 40, 49, 0.08);
+    --shadow-lg: 0 8px 24px rgba(48, 40, 49, 0.10);
 
     /*
      * Responsive Typography Scale
@@ -303,6 +297,8 @@ body {
     font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
     font-size: var(--font-size-body);
     line-height: var(--leading-body);
+    background-color: #F8F6F8;
+    color: #302831;
     overflow-x: hidden;
     overflow-y: auto;
     min-height: 100vh;
@@ -485,10 +481,10 @@ body {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    #D6EAE2 0%,
-    #3E7C67 var(--slider-fill-percentage, 50%),
-    #DDE7E2 var(--slider-fill-percentage, 50%),
-    #DDE7E2 100%
+    #E6EBE2 0%,
+    #63465E var(--slider-fill-percentage, 50%),
+    #DDDDDD var(--slider-fill-percentage, 50%),
+    #DDDDDD 100%
   );
 }
 
@@ -499,7 +495,7 @@ body {
   height: 1.125rem;
   border-radius: 50%;
   background: #fff;
-  border: 2px solid #3E7C67;
+  border: 2px solid #63465E;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   transition: all 150ms ease-out;
@@ -507,8 +503,8 @@ body {
 }
 
 .rating-slider::-webkit-slider-thumb:hover {
-  border-color: #346B59;
-  box-shadow: 0 0 0 4px rgba(62, 124, 103, 0.15), 0 1px 3px rgba(0, 0, 0, 0.06);
+  border-color: #51394D;
+  box-shadow: 0 0 0 4px rgba(99, 70, 94, 0.15), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .rating-slider:disabled::-webkit-slider-thumb {
@@ -523,10 +519,10 @@ body {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    #D6EAE2 0%,
-    #3E7C67 var(--slider-fill-percentage, 50%),
-    #DDE7E2 var(--slider-fill-percentage, 50%),
-    #DDE7E2 100%
+    #E6EBE2 0%,
+    #63465E var(--slider-fill-percentage, 50%),
+    #DDDDDD var(--slider-fill-percentage, 50%),
+    #DDDDDD 100%
   );
   border: none;
 }
@@ -536,15 +532,15 @@ body {
   height: 1.125rem;
   border-radius: 50%;
   background: #fff;
-  border: 2px solid #3E7C67;
+  border: 2px solid #63465E;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   transition: all 150ms ease-out;
 }
 
 .rating-slider::-moz-range-thumb:hover {
-  border-color: #346B59;
-  box-shadow: 0 0 0 4px rgba(62, 124, 103, 0.15), 0 1px 3px rgba(0, 0, 0, 0.06);
+  border-color: #51394D;
+  box-shadow: 0 0 0 4px rgba(99, 70, 94, 0.15), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .rating-slider:disabled::-moz-range-thumb {
@@ -556,20 +552,20 @@ body {
 .rating-slider--editing-saved::-webkit-slider-runnable-track {
   background: linear-gradient(
     to right,
-    #3F7A63 0%,
-    #3F7A63 var(--slider-fill-percentage, 50%),
-    #BFD8CF var(--slider-fill-percentage, 50%),
-    #BFD8CF 100%
+    #63465E 0%,
+    #63465E var(--slider-fill-percentage, 50%),
+    #D1DCCB var(--slider-fill-percentage, 50%),
+    #D1DCCB 100%
   );
 }
 
 .rating-slider--editing-saved::-moz-range-track {
   background: linear-gradient(
     to right,
-    #3F7A63 0%,
-    #3F7A63 var(--slider-fill-percentage, 50%),
-    #BFD8CF var(--slider-fill-percentage, 50%),
-    #BFD8CF 100%
+    #63465E 0%,
+    #63465E var(--slider-fill-percentage, 50%),
+    #D1DCCB var(--slider-fill-percentage, 50%),
+    #D1DCCB 100%
   );
 }
 
@@ -614,7 +610,7 @@ div.react-datepicker__year-option {
 
 /**
  * Gradient Utilities
- * Salbei → Himmelblau Verlauf für Hero-Bereiche, Header, dekorative Flächen
+ * Pflaume → Salbei Verlauf für Hero-Bereiche, Header, dekorative Flächen
  */
 .gradient-hero {
     background: linear-gradient(135deg, var(--color-primary-200) 0%, var(--color-secondary-200) 100%);

@@ -100,16 +100,16 @@ function toGermanAfterEffect(value: string): string {
 type TimeRange = "7d" | "30d" | "6m" | "1y";
 
 const COLORS = {
-  bg:        '#F2F6F4',
-  title:     '#1E3F34',
-  subtitle:  '#354F45',
-  signal:    '#357A64',
-  seizure:   '#5E8C7D',
-  peak:      '#D98E2F',
-  border:    '#DDE7E2',
-  gridLine:  '#B0C4B8',
-  activeBg:  '#D6EAE2',
-  hoverBg:   '#E4F2EC',
+  bg:        '#F8F6F8',
+  title:     '#302831',
+  subtitle:  '#756B75',
+  signal:    '#92A58C',
+  seizure:   '#63465E',
+  peak:      '#A66B13',
+  border:    '#DDDDDD',
+  gridLine:  '#DDDDDD',
+  activeBg:  '#EDE5EC',
+  hoverBg:   '#EDE5EC',
 } as const;
 
 export default function VerlaufPage() {
@@ -643,8 +643,8 @@ export default function VerlaufPage() {
     visualizationData: Array<{ dateStr: string; hasSeizure: boolean; signalValue?: number }>,
     segments?: Array<Array<{ x: number; y: number }>>
   ) => {
-    const accentHex = "#9ed2be";
-    const primaryHex = "#1f2a44";
+    const accentHex = "#92A58C";
+    const primaryHex = "#302831";
     const polylineSegments = segments && segments.length > 0
       ? segments.filter((s) => s.length > 1).map((s) => s.map((p) => `${p.x},${p.y}`).join(" "))
       : signalPoints.length > 1 ? [signalPoints.map((p) => `${p.x},${p.y}`).join(" ")] : [];
@@ -1046,7 +1046,7 @@ export default function VerlaufPage() {
   if (loading) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen flex items-center justify-center" style={{ background: "#F2F6F4" }}>
+        <div className="min-h-screen flex items-center justify-center" style={{ background: "#F8F6F8" }}>
           <p className="text-body text-foreground-400">Einen Moment…</p>
         </div>
       </ProtectedRoute>
@@ -1065,19 +1065,19 @@ export default function VerlaufPage() {
     <>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#357A64" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#357A64" stopOpacity="0" />
+          <stop offset="0%" stopColor="#92A58C" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#92A58C" stopOpacity="0" />
         </linearGradient>
       </defs>
       {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} className={withTransition ? "transition-all duration-300" : undefined} />}
-      {splinePath && <path d={splinePath} fill="none" stroke="#357A64" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" className={withTransition ? "transition-all duration-300" : undefined} />}
+      {splinePath && <path d={splinePath} fill="none" stroke="#92A58C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" className={withTransition ? "transition-all duration-300" : undefined} />}
       {peakPoints.map((p, i) => (
-        <circle key={`peak-${i}`} cx={p.x} cy={p.y} r={isDesktop ? "3" : "2.5"} fill="#D98E2F" opacity={isDesktop ? "0.5" : "0.55"} className={withTransition ? "transition-all duration-300" : undefined} />
+        <circle key={`peak-${i}`} cx={p.x} cy={p.y} r={isDesktop ? "3" : "2.5"} fill="#A66B13" opacity={isDesktop ? "0.5" : "0.55"} className={withTransition ? "transition-all duration-300" : undefined} />
       ))}
       {visualizationData.map((d, i) => {
         if (!d.hasSeizure) return null;
         const x = visualizationData.length > 1 ? (i / (visualizationData.length - 1)) * 1000 : 500;
-        return <line key={`seizure-${d.dateStr}`} x1={x} y1={200} x2={x} y2={0} stroke="#5E8C7D" strokeWidth="1" strokeDasharray="4 4" opacity={isDesktop ? "0.45" : "0.5"} className={withTransition ? "transition-all duration-300" : undefined} />;
+        return <line key={`seizure-${d.dateStr}`} x1={x} y1={200} x2={x} y2={0} stroke="#63465E" strokeWidth="1" strokeDasharray="4 4" opacity={isDesktop ? "0.45" : "0.5"} className={withTransition ? "transition-all duration-300" : undefined} />;
       })}
     </>
   );
@@ -1105,14 +1105,14 @@ export default function VerlaufPage() {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-foreground-300">
       {signalPoints.length > 0 && (
         <div className="flex items-center gap-1.5">
-          <div className="h-[2px] w-3.5 rounded-full" style={{ background: "#357A64", opacity: 0.85 }} />
+          <div className="h-[2px] w-3.5 rounded-full" style={{ background: "#92A58C", opacity: 0.85 }} />
           <span>{selectedSignalLabel}</span>
         </div>
       )}
       {seizuresInRange.length > 0 && (
         <div className="flex items-center gap-1.5">
           <svg width="14" height="2" viewBox="0 0 14 2" className="block flex-shrink-0">
-            <line x1="0" y1="1" x2="14" y2="1" stroke="#5E8C7D" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.6" />
+            <line x1="0" y1="1" x2="14" y2="1" stroke="#63465E" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.6" />
           </svg>
           <span>Anfall</span>
         </div>
@@ -1126,12 +1126,12 @@ export default function VerlaufPage() {
     const gap = size === "lg" ? "gap-2" : "gap-1.5";
     return (
       <div className={`flex flex-wrap items-center ${gap} ${textSize}`}>
-        <span className={`rounded-full bg-[#F3F7F5] ${px} py-0.5 text-foreground-400`}>{chartContext.range}</span>
+        <span className={`rounded-full bg-[#F8F6F8] ${px} py-0.5 text-foreground-400`}>{chartContext.range}</span>
         <span className="text-foreground-200">·</span>
-        <span className={`rounded-full bg-[#F3F7F5] ${px} py-0.5 text-foreground-400`}>{chartContext.seizures} {chartContext.seizures === 1 ? "Anfall" : "Anfälle"}</span>
+        <span className={`rounded-full bg-[#F8F6F8] ${px} py-0.5 text-foreground-400`}>{chartContext.seizures} {chartContext.seizures === 1 ? "Anfall" : "Anfälle"}</span>
         {selectedSignal && <>
           <span className="text-foreground-200">·</span>
-          <span className={`rounded-full bg-[#F3F7F5] ${px} py-0.5 text-foreground-400`}>{chartContext.daysWithEntries} / {chartContext.totalDays} Tage erfasst</span>
+          <span className={`rounded-full bg-[#F8F6F8] ${px} py-0.5 text-foreground-400`}>{chartContext.daysWithEntries} / {chartContext.totalDays} Tage erfasst</span>
         </>}
       </div>
     );
@@ -1147,14 +1147,14 @@ export default function VerlaufPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen pb-20 xl:pb-0" style={{ background: "#F2F6F4" }}>
+      <div className="min-h-screen pb-20 xl:pb-0" style={{ background: "#F8F6F8" }}>
         {/* Hero */}
         <div className="px-4 pt-10 pb-8 sm:px-6 lg:px-8 mb-2">
           <div className="mx-auto max-w-4xl">
-            <h1 className="mb-1 text-center text-h4 sm:text-h3 font-medium" style={{ color: "#1E3F34" }}>
+            <h1 className="mb-1 text-center text-h4 sm:text-h3 font-medium" style={{ color: "#302831" }}>
               Was zeigen deine Einträge?
             </h1>
-            <p className="text-center text-[13px]" style={{ color: "#354F45" }}>
+            <p className="text-center text-[13px]" style={{ color: "#756B75" }}>
               Muster in deinen selbst erfassten Daten — übersichtlich dargestellt.
             </p>
           </div>
@@ -1165,7 +1165,7 @@ export default function VerlaufPage() {
 
           {/* Zeitbereich-Auswahl */}
           <div className="mb-6">
-            <div className="flex w-fit flex-wrap rounded-full bg-[#E7EEEB] p-[3px]">
+            <div className="flex w-fit flex-wrap rounded-full bg-[#EDE5EC] p-[3px]">
               {[
                 { id: "7d" as TimeRange, label: "7 Tage" },
                 { id: "30d" as TimeRange, label: "30 Tage" },
@@ -1183,8 +1183,8 @@ export default function VerlaufPage() {
                     onClick={() => setTimeRange(range.id)}
                     className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
                       isActive
-                        ? "bg-[#3F7A63] text-white"
-                        : "bg-transparent text-[#3F5F53] hover:text-[#1E3F34]"
+                        ? "bg-[#63465E] text-white"
+                        : "bg-transparent text-[#756B75] hover:text-[#302831]"
                     }`}
                   >
                     {range.label}
@@ -1196,25 +1196,25 @@ export default function VerlaufPage() {
 
           {/* Signal-Auswahl */}
           <div className="relative z-20 mb-8 max-w-sm" ref={signalDropdownRef}>
-            <label className="mb-1.5 block text-[15px] font-medium text-[#1E3F34]">
+            <label className="mb-1.5 block text-[15px] font-medium text-[#302831]">
               Was möchtest du mit deinen Anfällen vergleichen?
             </label>
             <button
               type="button"
               onClick={() => setSignalDropdownOpen((prev) => !prev)}
-              className={`flex w-full items-center justify-between rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-left transition ${
+              className={`flex w-full items-center justify-between rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-left transition ${
                 signalDropdownOpen
-                  ? "border-[#3E7C67] ring-1 ring-[#3E7C67]/20"
-                  : "hover:bg-[#F2F6F4]"
+                  ? "border-[#63465E] ring-1 ring-[#63465E]/20"
+                  : "hover:bg-[#F8F6F8]"
               }`}
             >
-              <span className={`truncate text-[13px] ${selectedSignal ? "text-[#1F352D]" : "text-[#9AADA5]"}`}>
+              <span className={`truncate text-[13px] ${selectedSignal ? "text-[#302831]" : "text-[#756B75]"}`}>
                 {selectedSignal
                   ? availableSignalsInRange.find((s) => s.id === selectedSignal)?.label || "Bitte auswählen"
                   : "Bitte auswählen"}
               </span>
               <svg
-                className={`h-3.5 w-3.5 flex-shrink-0 text-[#7A9088] transition-transform duration-200 ${signalDropdownOpen ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 flex-shrink-0 text-[#756B75] transition-transform duration-200 ${signalDropdownOpen ? "rotate-180" : ""}`}
                 fill="none" stroke="currentColor" viewBox="0 0 24 24"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
@@ -1222,12 +1222,12 @@ export default function VerlaufPage() {
             </button>
 
             {signalDropdownOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#DDE7E2] bg-white py-1 shadow-md shadow-foreground-900/[0.04] animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#DDDDDD] bg-white py-1 shadow-md shadow-foreground-900/[0.04] animate-in fade-in slide-in-from-top-1 duration-150">
                 <button
                   type="button"
                   onClick={() => { setSelectedSignal(""); setSignalDropdownOpen(false); }}
                   className={`flex w-full items-center px-3 py-1.5 text-left text-[13px] transition-colors ${
-                    !selectedSignal ? "bg-[#F3F7F5] text-[#1E3F34] font-medium" : "text-[#7A9088] hover:bg-[#F7FBF9]"
+                    !selectedSignal ? "bg-[#F8F6F8] text-[#302831] font-medium" : "text-[#756B75] hover:bg-[#EDE5EC]"
                   }`}
                 >
                   Auswahl zurücksetzen
@@ -1240,7 +1240,7 @@ export default function VerlaufPage() {
                       type="button"
                       onClick={() => { setSelectedSignal(signal.id); setSignalDropdownOpen(false); }}
                       className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-[13px] transition-colors ${
-                        isActive ? "bg-[#D6EAE2]/60 text-[#1E3F34] font-medium" : "text-[#1F352D] hover:bg-[#E4F2EC]"
+                        isActive ? "bg-[#E6EBE2]/60 text-[#302831] font-medium" : "text-[#302831] hover:bg-[#EDE5EC]"
                       }`}
                     >
                       <span>{signal.label}</span>
@@ -1263,7 +1263,7 @@ export default function VerlaufPage() {
           {(isMobile || isTablet) && selectedSignal && (
             <div ref={chartContainerRef}>
               {hasChartData ? (
-                <div className="mb-6 p-6" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(38, 70, 60, 0.05)' }}>
+                <div className="mb-6 p-6" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
                   <p className="mb-2 text-[10px] text-foreground-300">Visuelle Zusammenfassung deiner Einträge</p>
                   <div className="mb-3">{contextChips()}</div>
                   <div className={isMobile ? "overflow-x-auto" : undefined}>
@@ -1277,7 +1277,7 @@ export default function VerlaufPage() {
                   <div className="mt-3">{chartLegend}</div>
                 </div>
               ) : (
-                <div className="mb-6 p-6" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(38, 70, 60, 0.05)' }}>
+                <div className="mb-6 p-6" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
                   {emptyChartState("h-48")}
                 </div>
               )}
@@ -1286,7 +1286,7 @@ export default function VerlaufPage() {
           )}
 
           {!selectedSignal && (
-            <div className="px-6 py-10 text-center" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(38, 70, 60, 0.05)' }}>
+            <div className="px-6 py-10 text-center" style={{ background: '#FFFFFF', borderRadius: 20, boxShadow: '0 6px 20px rgba(48, 40, 49, 0.05)' }}>
               <p className="text-body" style={{ color: '#1F3A33' }}>
                 Wähle oben ein Symptom, um deine Einträge visuell darzustellen.
               </p>
@@ -1302,7 +1302,7 @@ export default function VerlaufPage() {
           <div className="w-full px-4 py-4 sm:px-6 lg:px-8">
             <div ref={chartContainerRef}>
               {hasChartData ? (
-                <div className="rounded-none border-y border-[#DDE7E2] bg-white p-8 lg:px-10">
+                <div className="rounded-none border-y border-[#DDDDDD] bg-white p-8 lg:px-10">
                   <p className="mb-2 text-[10px] text-foreground-300">Visuelle Zusammenfassung deiner Einträge</p>
                   <div className="mb-4">{contextChips("lg")}</div>
                   <div className={`relative h-80 w-full overflow-hidden ${showMonthAxis ? "pb-6" : ""}`}>
@@ -1314,7 +1314,7 @@ export default function VerlaufPage() {
                   <div className="mt-4">{chartLegend}</div>
                 </div>
               ) : (
-                <div className="rounded-none border-y border-[#DDE7E2] bg-white p-8">
+                <div className="rounded-none border-y border-[#DDDDDD] bg-white p-8">
                   {emptyChartState("h-80")}
                 </div>
               )}
@@ -1331,7 +1331,7 @@ export default function VerlaufPage() {
               type="button"
               onClick={handleExportSeizureSummaryPdf}
               disabled={isExportingSeizurePdf}
-              className="rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] font-medium text-[#4F6B63] transition-colors hover:bg-[#EEF4F1] disabled:opacity-50"
+              className="rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] font-medium text-[#756B75] transition-colors hover:bg-[#EDE5EC] disabled:opacity-50"
             >
               {isExportingSeizurePdf ? "Exportiere…" : "Anfälle (PDF)"}
             </button>
@@ -1340,7 +1340,7 @@ export default function VerlaufPage() {
                 type="button"
                 onClick={handleExportPdf}
                 disabled={isExportingPdf}
-                className="rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] font-medium text-[#4F6B63] transition-colors hover:bg-[#EEF4F1] disabled:opacity-50"
+                className="rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] font-medium text-[#756B75] transition-colors hover:bg-[#EDE5EC] disabled:opacity-50"
               >
                 {isExportingPdf ? "Exportiere…" : "Verlaufskurven (PDF)"}
               </button>
@@ -1354,7 +1354,7 @@ export default function VerlaufPage() {
         {/* Datenschutz-Footer */}
         <div className="mx-auto max-w-4xl px-4 pt-6 pb-10 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-[11px]">
-            <svg className="h-3.5 w-3.5 flex-shrink-0 text-[#3F7A63]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-3.5 w-3.5 flex-shrink-0 text-[#63465E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             <span className="text-[#4E6A60]">Deine Daten werden verschlüsselt verarbeitet und nicht zu Werbezwecken weitergegeben.</span>

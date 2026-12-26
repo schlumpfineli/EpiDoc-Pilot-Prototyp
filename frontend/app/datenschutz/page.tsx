@@ -17,11 +17,11 @@ export default function DatenschutzPage() {
       <p>
         Verantwortlich: {LEGAL_OPERATOR.name}, {LEGAL_OPERATOR.street},{" "}
         {LEGAL_OPERATOR.zipCity}, {LEGAL_OPERATOR.country}. Angaben auch im{" "}
-        <a href="/impressum" className="underline underline-offset-2 text-[#2E6F57]">
+        <a href="/impressum" className="underline underline-offset-2 text-[#63465E]">
           Impressum
         </a>
         . Fragen zum Datenschutz:{" "}
-        <a href={`mailto:${LEGAL_OPERATOR.email}`} className="underline underline-offset-2 text-[#2E6F57]">
+        <a href={`mailto:${LEGAL_OPERATOR.email}`} className="underline underline-offset-2 text-[#63465E]">
           {LEGAL_OPERATOR.email}
         </a>
         .

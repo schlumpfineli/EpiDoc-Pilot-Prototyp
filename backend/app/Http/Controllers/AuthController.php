@@ -123,9 +123,14 @@ class AuthController extends Controller
             'persist_session' => ['sometimes', 'boolean'],
         ]);
 
-        $user = User::where('email', $data['email'])->first();
+        $email = strtolower(trim($data['email']));
+        $password = $data['password'];
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->first();
+
+        if (!$user || !Hash::check($password, $user->password)) {
             return response()->json([
                 'message' => 'Ungültige Zugangsdaten.',
             ], 422);

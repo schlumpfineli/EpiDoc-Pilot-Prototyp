@@ -71,13 +71,13 @@ export default function ForgotPasswordPage() {
                       In der Produktion würde der Reset-Link per E-Mail versendet werden.
                     </p>
                   </div>
-                  <div className="p-[var(--spacing-m)] bg-[#F2F6F4] rounded-lg border border-background-200/60">
+                  <div className="p-[var(--spacing-m)] bg-[#F8F6F8] rounded-lg border border-background-200/60">
                     <p className="text-body-small text-foreground-600 mb-[var(--spacing-s)] font-medium">
                       Reset-Link:
                     </p>
                     <a 
                       href={resetUrl} 
-                      className="text-[#3E7C67] hover:text-[#346B59] text-body-small underline break-all block"
+                      className="text-[#63465E] hover:text-[#51394D] text-body-small underline break-all block"
                     >
                       {resetUrl}
                     </a>

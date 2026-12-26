@@ -34,15 +34,15 @@ const pilotEnableProfilePage = process.env.NEXT_PUBLIC_PILOT_ENABLE_PROFILE_PAGE
 
 const CSS = {
   input:
-    "w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 transition",
+    "w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 transition",
   btnCancel:
-    "rounded-full border border-[#DDE7E2] bg-white px-4 py-1.5 text-[13px] font-medium text-[#1E3F34] transition hover:bg-[#EEF4F1]",
+    "rounded-full border border-[#DDDDDD] bg-white px-4 py-1.5 text-[13px] font-medium text-[#302831] transition hover:bg-[#EDE5EC]",
   btnSave:
-    "rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#346B59] disabled:opacity-60 disabled:cursor-not-allowed",
+    "rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#51394D] disabled:opacity-60 disabled:cursor-not-allowed",
   btnEdit:
     "px-[var(--spacing-s)] py-[var(--spacing-2xs)] text-body-small font-medium text-foreground-500 hover:text-foreground-700 hover:bg-background-100 rounded-xl transition",
   btnAddDashed:
-    "w-full py-[var(--spacing-xs)] text-body-small font-medium text-foreground-400 transition-all hover:text-[#3E7C67] flex items-center justify-center gap-[var(--spacing-2xs)]",
+    "w-full py-[var(--spacing-xs)] text-body-small font-medium text-foreground-400 transition-all hover:text-[#63465E] flex items-center justify-center gap-[var(--spacing-2xs)]",
   btnClose:
     "flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl text-foreground-600 transition hover:bg-background-100",
   entryCard:
@@ -162,10 +162,10 @@ function ProfileCompletionBar({ percentage }: { percentage: number }) {
       <div className="flex items-center justify-between">
         <span className="text-[12px] text-foreground-500">Profil: {percentage} % ergänzt</span>
       </div>
-      <div className="h-1 rounded-full overflow-hidden" style={{ background: "#DDE7E2" }}>
+      <div className="h-1 rounded-full overflow-hidden" style={{ background: "#DDDDDD" }}>
         <div
           className="h-full rounded-full transition-all duration-700 ease-out"
-          style={{ width: `${percentage}%`, background: "#3E7C67" }}
+          style={{ width: `${percentage}%`, background: "#63465E" }}
         />
       </div>
     </div>
@@ -174,8 +174,8 @@ function ProfileCompletionBar({ percentage }: { percentage: number }) {
 
 function PrivacyNote() {
   return (
-    <div className="rounded-xl px-4 py-3 text-center" style={{ background: "#D6EAE2" }}>
-      <p className="text-[11px]" style={{ color: "#1E3F34" }}>
+    <div className="rounded-xl px-4 py-3 text-center" style={{ background: "#E6EBE2" }}>
+      <p className="text-[11px]" style={{ color: "#302831" }}>
         Deine Angaben bleiben privat und verschlüsselt gespeichert.
       </p>
     </div>
@@ -189,7 +189,7 @@ function EmptyState({ message, onAdd, addLabel }: { message: string; onAdd: () =
       <button
         type="button"
         onClick={onAdd}
-        className="inline-flex items-center gap-1 text-body-small font-medium text-[#3E7C67] transition hover:text-[#346B59]"
+        className="inline-flex items-center gap-1 text-body-small font-medium text-[#63465E] transition hover:text-[#51394D]"
       >
         <IconPlus className="w-3.5 h-3.5" />
         {addLabel}
@@ -209,7 +209,7 @@ function SectionCard({ icon, title, children }: { icon: ReactNode; title: string
         className="flex w-full items-center justify-between px-1 py-[var(--spacing-xs)] transition-colors cursor-pointer group"
       >
         <div className="flex items-center gap-[var(--spacing-xs)] min-w-0">
-          <span className="text-foreground-300 group-hover:text-[#3E7C67] shrink-0 transition-colors">{icon}</span>
+          <span className="text-foreground-300 group-hover:text-[#63465E] shrink-0 transition-colors">{icon}</span>
           <h2 className="text-body font-medium text-foreground-800 truncate">{title}</h2>
         </div>
         <span className={`text-foreground-300 shrink-0 ${isOpen ? "rotate-180" : ""}`} style={{ transition: `transform var(--motion-normal) var(--ease-standard)` }}>
@@ -297,7 +297,7 @@ function InlineModal({ title, onClose, children }: { title: string; onClose: () 
       <div className="w-full max-h-[90vh] rounded-xl bg-white shadow-lg border border-background-200/60 overflow-hidden flex flex-col">
         <div className="overflow-y-auto flex-1">
           <div className="sticky top-0 flex items-center justify-between gap-[var(--spacing-s)] border-b border-background-200/40 bg-white px-[var(--spacing-s)] py-[var(--spacing-s)] z-10">
-            <h2 className="text-h4 font-semibold text-[#1E3F34] truncate">{title}</h2>
+            <h2 className="text-h4 font-semibold text-[#302831] truncate">{title}</h2>
             <button type="button" onClick={onClose} className={CSS.btnClose} aria-label="Schließen">
               <CloseIcon />
             </button>
@@ -319,8 +319,8 @@ function FormField({ label, type = "text", value, onChange, placeholder, optiona
 }) {
   return (
     <div className="space-y-[var(--spacing-xs)]">
-      <label className="text-[15px] font-medium text-[#1E3F34]">
-        {label}{optional ? <span className="text-[12px] font-normal text-[#9AADA5] ml-1">optional</span> : <span className="text-[12px] font-normal text-[#9AADA5] ml-1">Pflicht</span>}
+      <label className="text-[15px] font-medium text-[#302831]">
+        {label}{optional ? <span className="text-[12px] font-normal text-[#756B75] ml-1">optional</span> : <span className="text-[12px] font-normal text-[#756B75] ml-1">Pflicht</span>}
       </label>
       <input
         type={type}
@@ -492,7 +492,7 @@ export default function ProfilPage() {
       <ProtectedRoute>
         <div className="flex min-h-screen items-center justify-center">
           <div className="flex flex-col items-center gap-[var(--spacing-s)]">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DDE7E2] border-t-[#3E7C67]" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DDDDDD] border-t-[#63465E]" />
             <p className="text-body-small text-foreground-500">Profil wird geladen...</p>
           </div>
         </div>
@@ -503,14 +503,14 @@ export default function ProfilPage() {
   // ── Page ──
   return (
     <ProtectedRoute>
-      <div className="min-h-screen pb-20 xl:pb-0 px-[var(--spacing-s)] sm:px-[var(--spacing-m)] md:px-[var(--spacing-l)] lg:px-[var(--spacing-xl)] xl:px-[var(--spacing-2xl)] 2xl:px-[var(--spacing-3xl)] py-[var(--spacing-2xs)] sm:py-[var(--spacing-s)] md:py-[var(--spacing-m)] lg:py-[var(--spacing-l)] xl:py-[var(--spacing-xl)] 2xl:py-[var(--spacing-2xl)] text-foreground-900" style={{ background: "#F2F6F4" }}>
+      <div className="min-h-screen pb-20 xl:pb-0 px-[var(--spacing-s)] sm:px-[var(--spacing-m)] md:px-[var(--spacing-l)] lg:px-[var(--spacing-xl)] xl:px-[var(--spacing-2xl)] 2xl:px-[var(--spacing-3xl)] py-[var(--spacing-2xs)] sm:py-[var(--spacing-s)] md:py-[var(--spacing-m)] lg:py-[var(--spacing-l)] xl:py-[var(--spacing-xl)] 2xl:py-[var(--spacing-2xl)] text-foreground-900" style={{ background: "#F8F6F8" }}>
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-[var(--spacing-s)] sm:gap-[var(--spacing-m)] md:gap-[var(--spacing-l)] lg:gap-[var(--spacing-xl)]">
           {/* ── Header ── */}
           <div className="space-y-[var(--spacing-xs)]">
             <div className="relative py-[var(--spacing-s)] sm:py-[var(--spacing-m)]">
-              <h1 className="text-h4 sm:text-h3 font-semibold leading-tight tracking-tight text-center" style={{ color: "#1E3F34" }}>{t("Mein Profil")}</h1>
+              <h1 className="text-h4 sm:text-h3 font-semibold leading-tight tracking-tight text-center" style={{ color: "#302831" }}>{t("Mein Profil")}</h1>
               {showSaveSuccess && (
-                <div className="absolute top-[var(--spacing-2xs)] right-0 flex items-center gap-1 text-[12px] animate-in fade-in duration-150" style={{ color: "#3E7C67" }}>
+                <div className="absolute top-[var(--spacing-2xs)] right-0 flex items-center gap-1 text-[12px] animate-in fade-in duration-150" style={{ color: "#63465E" }}>
                   <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
@@ -519,7 +519,7 @@ export default function ProfilPage() {
               )}
             </div>
             <ProfileCompletionBar percentage={completionPercentage} />
-            <p className="text-[11px]" style={{ color: "#3F5F54" }}>Du kannst jederzeit weitere Angaben ergänzen.</p>
+            <p className="text-[11px]" style={{ color: "#756B75" }}>Du kannst jederzeit weitere Angaben ergänzen.</p>
           </div>
 
           {/* ── Gruppe: Medizinische Angaben ── */}

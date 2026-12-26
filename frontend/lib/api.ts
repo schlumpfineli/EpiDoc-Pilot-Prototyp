@@ -239,6 +239,7 @@ export interface Seizure {
   id: number;
   user_id: number;
   date: string;
+  time?: string | null;
   type?: string[];
   custom_type?: string;
   felt_before?: string;

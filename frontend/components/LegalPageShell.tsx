@@ -27,7 +27,7 @@ export function LegalPageShell({
         >
           {title}
         </h1>
-        <div className="rounded-2xl border border-[#DDE7E2] bg-white/80 p-[var(--spacing-m)] space-y-[var(--spacing-s)] text-body-small text-foreground-700 leading-relaxed">
+        <div className="rounded-2xl border border-[#DDDDDD] bg-white/80 p-[var(--spacing-m)] space-y-[var(--spacing-s)] text-body-small text-foreground-700 leading-relaxed">
           {children}
         </div>
         <p className="text-center text-body-small text-foreground-600">

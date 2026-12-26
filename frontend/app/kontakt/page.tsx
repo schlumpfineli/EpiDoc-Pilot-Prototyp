@@ -46,7 +46,7 @@ export default function KontaktPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen px-[var(--spacing-s)] sm:px-[var(--spacing-m)] md:px-[var(--spacing-l)] py-[var(--spacing-s)] md:py-[var(--spacing-m)] text-foreground-900" style={{ background: "#F2F6F4" }}>
+      <div className="min-h-screen px-[var(--spacing-s)] sm:px-[var(--spacing-m)] md:px-[var(--spacing-l)] py-[var(--spacing-s)] md:py-[var(--spacing-m)] text-foreground-900" style={{ background: "#F8F6F8" }}>
         <div className="mx-auto max-w-xl">
           <h1 className="text-headline-3 font-semibold leading-tight tracking-tight text-center py-[var(--spacing-m)]">
             Kontakt
@@ -60,8 +60,8 @@ export default function KontaktPage() {
             className="rounded-xl border border-background-200 bg-white p-[var(--spacing-m)] shadow-sm space-y-[var(--spacing-xl)]"
           >
             <div className="space-y-[var(--spacing-xs)]">
-              <label htmlFor="message" className="block text-[15px] font-medium text-[#1E3F34]">
-                Ihre Nachricht <span className="text-[12px] font-normal text-[#9AADA5]">Pflicht</span>
+              <label htmlFor="message" className="block text-[15px] font-medium text-[#302831]">
+                Ihre Nachricht <span className="text-[12px] font-normal text-[#756B75]">Pflicht</span>
               </label>
               <textarea
                 id="message"
@@ -72,9 +72,9 @@ export default function KontaktPage() {
                 value={form.message}
                 onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                 placeholder="Beschreiben Sie Ihr Anliegen (mind. 10 Zeichen)..."
-                className="w-full rounded-xl border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 resize-none"
+                className="w-full rounded-xl border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 resize-none"
               />
-              <p className="text-[13px] text-[#7A9088]">
+              <p className="text-[13px] text-[#756B75]">
                 {form.message.length} / 2000 Zeichen
               </p>
             </div>
@@ -83,7 +83,7 @@ export default function KontaktPage() {
             <button
               type="submit"
               disabled={isSubmitting || (form.message || "").trim().length < 10}
-              className="rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#346B59] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#51394D] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Wird gesendet…" : "Nachricht senden"}
             </button>

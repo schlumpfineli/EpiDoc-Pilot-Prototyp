@@ -13,7 +13,7 @@ export function DiarySwitcher() {
 
   return (
     <div
-      className="flex w-fit rounded-full bg-[#E7EEEB] p-[3px]"
+      className="flex w-fit rounded-full bg-[#EDE5EC] p-[3px]"
       role="tablist"
       aria-label="Tagebuch-Bereich"
     >
@@ -26,7 +26,7 @@ export function DiarySwitcher() {
             role="tab"
             aria-selected={active}
             className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
-              active ? "bg-[#3F7A63] text-white" : "bg-transparent text-[#3F5F53] hover:text-[#1E3F34]"
+              active ? "bg-[#63465E] text-white" : "bg-transparent text-[#756B75] hover:text-[#302831]"
             }`}
           >
             {item.label}

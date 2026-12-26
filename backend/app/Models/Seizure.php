@@ -12,6 +12,7 @@ class Seizure extends Model
     protected $fillable = [
         'user_id',
         'date',
+        'time',
         'type',
         'custom_type',
         'felt_before',

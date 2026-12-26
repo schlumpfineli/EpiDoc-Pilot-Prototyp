@@ -12,17 +12,17 @@ import { useRoleText } from '@/lib/hooks/useRoleText';
 
 const C = {
   bg:          '#FFFFFF',
-  border:      '#DDE7E2',
-  brand:       '#1E3F34',
-  iconActive:  '#3E7C67',
-  labelActive: '#1E3F34',
-  emotional:   '#1E3F34',
-  inactive:    '#5A7368',
-  secondary:   '#3F5F54',
-  activeBg:    '#D6EAE2',
-  indicator:   '#3E7C67',
-  skeleton:    '#DDE7E2',
-  emotionalGradient: 'linear-gradient(180deg, #E4F2EC 0%, #F2F6F4 100%)',
+  border:      '#DDDDDD',
+  brand:       '#302831',
+  iconActive:  '#63465E',
+  labelActive: '#302831',
+  emotional:   '#302831',
+  inactive:    '#756B75',
+  secondary:   '#756B75',
+  activeBg:    '#EDE5EC',
+  indicator:   '#63465E',
+  skeleton:    '#DDDDDD',
+  emotionalGradient: 'linear-gradient(180deg, #EDE5EC 0%, #F8F6F8 100%)',
 } as const;
 
 const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];

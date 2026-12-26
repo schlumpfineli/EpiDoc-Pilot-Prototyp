@@ -18,6 +18,7 @@ class SeizureControllerTest extends TestCase
 
         $response = $this->postJson('/api/seizures', [
             'date' => '2025-01-15',
+            'time' => '10:25',
             'type' => ['tonic-clonic'],
             'seizure_count' => 1,
             'duration_minutes' => 5,
@@ -67,6 +68,7 @@ class SeizureControllerTest extends TestCase
         $this->assertDatabaseHas('seizures', [
             'user_id' => $user->id,
             'seizure_count' => 1,
+            'time' => '10:25',
         ]);
         
         // Prüfe Datum separat

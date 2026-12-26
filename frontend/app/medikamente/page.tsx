@@ -37,28 +37,28 @@ const EMPTY_FORM: MedicationFormData = {
 // ─── Design Tokens ───────────────────────────────────────────────────────────
 
 const S = {
-  page: "#F3F7F5",
+  page: "#F8F6F8",
   card: "#FFFFFF",
-  cardShadow: "0 4px 12px rgba(38, 70, 60, 0.06)",
-  title: "#1E3F34",
+  cardShadow: "0 4px 12px rgba(48, 40, 49, 0.06)",
+  title: "#302831",
   input:
-    "rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20",
+    "rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20",
   textarea:
-    "w-full max-w-sm rounded-xl border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 resize-none",
-  label: "block text-[15px] font-medium text-[#1E3F34]",
+    "w-full max-w-sm rounded-xl border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 resize-none",
+  label: "block text-[15px] font-medium text-[#302831]",
   btnPrimary:
-    "rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#346B59] disabled:opacity-50",
+    "rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#51394D] disabled:opacity-50",
   btnSecondary:
-    "rounded-full border border-[#DDE7E2] bg-white px-4 py-1.5 text-[13px] font-medium text-[#1E3F34] transition hover:bg-[#EEF4F1]",
+    "rounded-full border border-[#DDDDDD] bg-white px-4 py-1.5 text-[13px] font-medium text-[#302831] transition hover:bg-[#EDE5EC]",
   iconBtn:
     "flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 transition",
   closeBtn:
     "flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 transition hover:bg-background-100 hover:text-foreground-700",
-  tabActive: "bg-[#3F7A63] text-white",
-  tabInactive: "bg-transparent text-[#3F5F53] hover:text-[#1E3F34]",
-  chipActive: "bg-[#3E7C67] text-white",
+  tabActive: "bg-[#63465E] text-white",
+  tabInactive: "bg-transparent text-[#756B75] hover:text-[#302831]",
+  chipActive: "bg-[#63465E] text-white",
   chipInactive:
-    "border border-[#DDE7E2] bg-white text-[#4F6B63] hover:bg-[#F2F6F4]",
+    "border border-[#DDDDDD] bg-white text-[#756B75] hover:bg-[#F8F6F8]",
 } as const;
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
@@ -98,7 +98,7 @@ const ReactivateIcon = () => (
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
   return (
     <div className="sticky top-0 z-10 flex items-center justify-between gap-[var(--spacing-s)] border-b border-background-200/40 bg-white px-[var(--spacing-m)] py-[var(--spacing-s)]">
-      <h2 className="text-h4 font-semibold text-[#1E3F34] flex-1 min-w-0">{title}</h2>
+      <h2 className="text-h4 font-semibold text-[#302831] flex-1 min-w-0">{title}</h2>
       <button type="button" onClick={onClose} className={S.closeBtn} aria-label="Schliessen"><CloseIcon /></button>
     </div>
   );
@@ -151,7 +151,7 @@ function FormField({ label, required, children }: { label: string; required?: bo
   return (
     <div className="space-y-[var(--spacing-xs)]">
       <label className={S.label}>
-        {label}{required && <span className="text-[12px] font-normal text-[#9AADA5]"> Pflicht</span>}
+        {label}{required && <span className="text-[12px] font-normal text-[#756B75]"> Pflicht</span>}
       </label>
       {children}
     </div>
@@ -373,7 +373,7 @@ export default function MedikamentePage() {
               Medikamente
             </h1>
 
-            <div className="flex w-fit rounded-full bg-[#E7EEEB] p-[3px]">
+            <div className="flex w-fit rounded-full bg-[#EDE5EC] p-[3px]">
               <TabButton active={tab === "active"} onClick={() => setTab("active")}>Aktuell</TabButton>
               <TabButton active={tab === "inactive"} onClick={() => setTab("inactive")}>Abgesetzt</TabButton>
             </div>
@@ -384,7 +384,7 @@ export default function MedikamentePage() {
             <>
               <div className="flex items-center justify-between mb-[var(--spacing-m)]">
                 <h2 className="section-label">Aktuelle Medikamente</h2>
-                <button type="button" onClick={openAddForm} className="flex items-center gap-[3px] text-[13px] text-[#3E7C67] hover:text-[#346B59] transition">
+                <button type="button" onClick={openAddForm} className="flex items-center gap-[3px] text-[13px] text-[#63465E] hover:text-[#51394D] transition">
                   <PlusIcon /> Hinzufügen
                 </button>
               </div>
@@ -399,20 +399,20 @@ export default function MedikamentePage() {
                     <div key={med.id} className="px-[var(--spacing-m)] py-[var(--spacing-s)] first:rounded-t-2xl last:rounded-b-2xl transition hover:bg-background-50/50">
                       <div className="flex items-start justify-between gap-[var(--spacing-s)]">
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-[15px] font-medium text-[#1E3F34]">
+                          <h3 className="text-[15px] font-medium text-[#302831]">
                             {med.name}
-                            {med.dose && <span className="ml-1.5 font-normal text-[#7A9088]">{med.dose}</span>}
+                            {med.dose && <span className="ml-1.5 font-normal text-[#756B75]">{med.dose}</span>}
                           </h3>
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="text-[12px] text-[#9AADA5]">{formatTimeOfDay(med.time_of_day)}</span>
+                            <span className="text-[12px] text-[#756B75]">{formatTimeOfDay(med.time_of_day)}</span>
                             {med.prescribed_since && (
-                              <span className="text-[12px] text-[#9AADA5]">seit {new Date(med.prescribed_since).toLocaleDateString("de-CH")}</span>
+                              <span className="text-[12px] text-[#756B75]">seit {new Date(med.prescribed_since).toLocaleDateString("de-CH")}</span>
                             )}
                           </div>
-                          {med.notes && <p className="mt-0.5 text-[12px] text-[#9AADA5]">{med.notes}</p>}
+                          {med.notes && <p className="mt-0.5 text-[12px] text-[#756B75]">{med.notes}</p>}
                         </div>
                         <div className="flex items-center gap-[var(--spacing-2xs)] shrink-0">
-                          <button type="button" onClick={() => openEditForm(med)} className={`${S.iconBtn} hover:text-[#346B59] hover:bg-[#D6EAE2]`} aria-label="Bearbeiten" title="Bearbeiten">
+                          <button type="button" onClick={() => openEditForm(med)} className={`${S.iconBtn} hover:text-[#51394D] hover:bg-[#E6EBE2]`} aria-label="Bearbeiten" title="Bearbeiten">
                             <EditIcon />
                           </button>
                           <button type="button" onClick={() => setShowDiscontinueModal(med.id)} className={`${S.iconBtn} hover:text-warning-600 hover:bg-warning-50`} aria-label="Absetzen" title="Absetzen">
@@ -440,23 +440,23 @@ export default function MedikamentePage() {
                     <div key={med.id} className="px-[var(--spacing-m)] py-[var(--spacing-s)] first:rounded-t-2xl last:rounded-b-2xl">
                       <div className="flex items-start justify-between gap-[var(--spacing-s)]">
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-[15px] font-medium text-[#1E3F34]">
+                          <h3 className="text-[15px] font-medium text-[#302831]">
                             {med.name}
-                            {med.dose && <span className="ml-1.5 font-normal text-[#7A9088]">{med.dose}</span>}
+                            {med.dose && <span className="ml-1.5 font-normal text-[#756B75]">{med.dose}</span>}
                           </h3>
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            {formatDateRange(med) && <span className="text-[12px] text-[#9AADA5]">{formatDateRange(med)}</span>}
+                            {formatDateRange(med) && <span className="text-[12px] text-[#756B75]">{formatDateRange(med)}</span>}
                             {med.time_of_day && med.time_of_day.length > 0 && (
-                              <span className="text-[12px] text-[#9AADA5]">{formatTimeOfDay(med.time_of_day)}</span>
+                              <span className="text-[12px] text-[#756B75]">{formatTimeOfDay(med.time_of_day)}</span>
                             )}
                           </div>
                           {med.discontinuation_reason && (
-                            <p className="mt-0.5 text-[12px] text-[#9AADA5]">Grund: {med.discontinuation_reason}</p>
+                            <p className="mt-0.5 text-[12px] text-[#756B75]">Grund: {med.discontinuation_reason}</p>
                           )}
-                          {med.notes && <p className="mt-0.5 text-[12px] text-[#9AADA5]">{med.notes}</p>}
+                          {med.notes && <p className="mt-0.5 text-[12px] text-[#756B75]">{med.notes}</p>}
                         </div>
                         <div className="flex items-center gap-[var(--spacing-2xs)] shrink-0">
-                          <button type="button" onClick={() => handleReactivate(med.id)} disabled={isSaving} className={`${S.iconBtn} hover:text-[#346B59] hover:bg-[#D6EAE2] disabled:opacity-50`} aria-label="Reaktivieren" title="Reaktivieren">
+                          <button type="button" onClick={() => handleReactivate(med.id)} disabled={isSaving} className={`${S.iconBtn} hover:text-[#51394D] hover:bg-[#E6EBE2] disabled:opacity-50`} aria-label="Reaktivieren" title="Reaktivieren">
                             <ReactivateIcon />
                           </button>
                           <button type="button" onClick={() => setShowDeleteConfirm(med.id)} className={`${S.iconBtn} hover:text-warning-600 hover:bg-warning-50`} aria-label="Löschen" title="Löschen">
@@ -492,7 +492,7 @@ export default function MedikamentePage() {
                       placeholder="z.B. Levetiracetam"
                       className={`med-form-input ${S.input} w-[16rem] max-w-full`}
                     />
-                    {!form.name.trim() && <p className="mt-1 text-[12px] text-[#9AADA5]">Dieses Feld ist erforderlich.</p>}
+                    {!form.name.trim() && <p className="mt-1 text-[12px] text-[#756B75]">Dieses Feld ist erforderlich.</p>}
                   </FormField>
                   <FormField label="Dosierung">
                     <input
@@ -564,7 +564,7 @@ export default function MedikamentePage() {
                 onClose={() => { setShowDiscontinueModal(null); setDiscontinuationReason(""); }}
               />
               <div className="px-[var(--spacing-m)] py-[var(--spacing-m)] space-y-[var(--spacing-xl)]">
-                <p className="text-[15px] text-[#1F352D]">
+                <p className="text-[15px] text-[#302831]">
                   Möchten Sie dieses Medikament als abgesetzt markieren?
                 </p>
                 <FormField label="Grund für die Absetzung (optional)">
@@ -600,7 +600,7 @@ export default function MedikamentePage() {
                 onClose={() => setShowDeleteConfirm(null)}
               />
               <div className="px-[var(--spacing-m)] py-[var(--spacing-m)] space-y-[var(--spacing-xl)]">
-                <p className="text-[15px] text-[#1F352D]">
+                <p className="text-[15px] text-[#302831]">
                   Möchten Sie dieses Medikament endgültig löschen? Diese Aktion kann nicht rückgängig gemacht werden.
                 </p>
                 <ModalActions

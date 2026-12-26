@@ -92,7 +92,10 @@ function LoginForm() {
             label="E-Mail"
             type="email"
             placeholder="deine@email.de"
-            autoComplete="off"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             {...register("email")}
             error={errors.email?.message}
           />
@@ -100,7 +103,7 @@ function LoginForm() {
           <Input
             label="Passwort"
             placeholder="Passwort"
-            autoComplete="off"
+            autoComplete="current-password"
             {...register("password")}
             type="password"
             error={errors.password?.message}

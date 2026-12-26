@@ -25,8 +25,8 @@ export const Card: React.FC<CardProps> = ({
   };
 
   const variantClasses = {
-    default: 'bg-white border border-[#DDE7E2]',
-    outlined: 'bg-white border border-[#DDE7E2]',
+    default: 'bg-white border border-[#DDDDDD]',
+    outlined: 'bg-white border border-[#DDDDDD]',
     elevated: 'bg-white shadow-[0_1px_2px_rgba(30,63,52,0.05)]',
   };
 

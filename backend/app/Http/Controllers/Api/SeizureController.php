@@ -53,6 +53,7 @@ class SeizureController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'date' => ['required', 'date'],
+            'time' => ['nullable', 'date_format:H:i'],
             'type' => ['nullable', 'array'],
             'type.*' => ['string', 'max:255'],
             'custom_type' => ['nullable', 'string', 'max:255'],
@@ -127,6 +128,7 @@ class SeizureController extends Controller
 
         $validator = Validator::make($request->all(), [
             'date' => ['sometimes', 'date'],
+            'time' => ['nullable', 'date_format:H:i'],
             'type' => ['nullable', 'array'],
             'type.*' => ['string', 'max:255'],
             'custom_type' => ['nullable', 'string', 'max:255'],

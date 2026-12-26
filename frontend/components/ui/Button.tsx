@@ -23,8 +23,8 @@ export const Button: React.FC<ButtonProps> = ({
   const baseClasses = 'font-medium transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
   
   const variantClasses = {
-    primary: 'bg-[#3F7A63] text-[#FFFFFF] hover:bg-[#346B55] active:bg-[#346B55] focus-visible:outline-[#3F7A63]',
-    secondary: 'border border-[#9FB8AE] bg-transparent text-[#1E3F34] hover:bg-[#EEF4F1] focus-visible:outline-[#3E7C67]',
+    primary: 'bg-[#63465E] text-[#FFFFFF] hover:bg-[#51394D] active:bg-[#51394D] focus-visible:outline-[#63465E]',
+    secondary: 'border border-[#B3C2AB] bg-transparent text-[#302831] hover:bg-[#EDE5EC] focus-visible:outline-[#63465E]',
   };
 
   const sizeClasses = {

@@ -22,19 +22,19 @@ import { de } from "date-fns/locale";
 // ─── Shared CSS Classes ──────────────────────────────────────────────────────
 
 const inputBase =
-  "w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20";
+  "w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20";
 
 const CSS = {
   input: `${inputBase} transition`,
   select: `${inputBase} transition`,
   textarea:
-    "w-full rounded-xl border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 resize-none transition",
+    "w-full rounded-xl border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 resize-none transition",
   btnCancel:
-    "rounded-full border border-[#DDE7E2] bg-white px-4 py-1.5 text-[13px] font-medium text-[#1E3F34] transition hover:bg-[#EEF4F1]",
+    "rounded-full border border-[#DDDDDD] bg-white px-4 py-1.5 text-[13px] font-medium text-[#302831] transition hover:bg-[#EDE5EC]",
   btnPrimary:
-    "rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#346B59] disabled:opacity-60 disabled:cursor-not-allowed",
+    "rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#51394D] disabled:opacity-60 disabled:cursor-not-allowed",
   btnDanger:
-    "rounded-full bg-[#C94B4B] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#A83D3D] disabled:opacity-60 disabled:cursor-not-allowed",
+    "rounded-full bg-[#B8323C] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#92282F] disabled:opacity-60 disabled:cursor-not-allowed",
   btnClose:
     "flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl text-foreground-600 transition hover:bg-background-100",
 } as const;
@@ -123,7 +123,7 @@ function SectionCard({ icon, title, children }: { icon: ReactNode; title: string
         className="flex w-full items-center justify-between px-1 py-[var(--spacing-xs)] transition-colors cursor-pointer group"
       >
         <div className="flex items-center gap-[var(--spacing-xs)] min-w-0">
-          <span className="text-foreground-300 group-hover:text-[#3E7C67] shrink-0 transition-colors">{icon}</span>
+          <span className="text-foreground-300 group-hover:text-[#63465E] shrink-0 transition-colors">{icon}</span>
           <h2 className="text-body font-medium text-foreground-800 truncate">{title}</h2>
         </div>
         <span className={`text-foreground-300 shrink-0 ${isOpen ? "rotate-180" : ""}`} style={{ transition: `transform var(--motion-normal) var(--ease-standard)` }}>
@@ -165,9 +165,9 @@ function Toggle({ label, description, checked, onChange, disabled = false }: {
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#3E7C67] focus-visible:ring-offset-2 ${
+        className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#63465E] focus-visible:ring-offset-2 ${
           disabled ? "cursor-not-allowed" : "cursor-pointer"
-        } ${checked ? "bg-[#3E7C67]" : "bg-background-300"}`}
+        } ${checked ? "bg-[#63465E]" : "bg-background-300"}`}
         style={{ transition: `background-color var(--motion-fast) var(--ease-standard)` }}
       >
         <span
@@ -187,7 +187,7 @@ function InlineModal({ title, onClose, children }: { title: string; onClose: () 
       <div className="w-full max-h-[90vh] rounded-xl bg-white shadow-lg border border-background-200/60 overflow-hidden flex flex-col">
         <div className="overflow-y-auto flex-1">
           <div className="sticky top-0 flex items-center justify-between gap-[var(--spacing-s)] border-b border-background-200/40 bg-white px-[var(--spacing-s)] py-[var(--spacing-s)] z-10">
-            <h2 className="text-h4 font-semibold text-[#1E3F34] truncate">{title}</h2>
+            <h2 className="text-h4 font-semibold text-[#302831] truncate">{title}</h2>
             <button type="button" onClick={onClose} className={CSS.btnClose} aria-label="Schließen">
               <CloseIcon />
             </button>
@@ -210,8 +210,8 @@ function FormField({ label, type = "text", value, onChange, required, optional, 
 }) {
   return (
     <div className="space-y-[var(--spacing-xs)]">
-      <label className="text-[15px] font-medium text-[#1E3F34]">
-        {label}{optional ? <span className="text-[12px] font-normal text-[#9AADA5] ml-1">optional</span> : <span className="text-[12px] font-normal text-[#9AADA5] ml-1">Pflicht</span>}
+      <label className="text-[15px] font-medium text-[#302831]">
+        {label}{optional ? <span className="text-[12px] font-normal text-[#756B75] ml-1">optional</span> : <span className="text-[12px] font-normal text-[#756B75] ml-1">Pflicht</span>}
       </label>
       <input
         type={type}
@@ -220,7 +220,7 @@ function FormField({ label, type = "text", value, onChange, required, optional, 
         required={required}
         className={CSS.input}
       />
-      {hint && <p className="text-[11px] text-[#4F6A5F]">{hint}</p>}
+      {hint && <p className="text-[11px] text-[#756B75]">{hint}</p>}
     </div>
   );
 }
@@ -287,9 +287,9 @@ function buildSeizureBarChartSvg(seizures: Seizure[]): string {
     const barH = (m.count / maxCount) * 160;
     const x = i * barW + barW * 0.15;
     const w = barW * 0.7;
-    return `<rect x="${x}" y="${200 - barH - 20}" width="${w}" height="${barH}" fill="#1f2a44" opacity="0.7" rx="2"/>
+    return `<rect x="${x}" y="${200 - barH - 20}" width="${w}" height="${barH}" fill="#302831" opacity="0.7" rx="2"/>
       <text x="${x + w / 2}" y="${195}" text-anchor="middle" font-size="18" fill="#555">${m.label}</text>
-      ${m.count > 0 ? `<text x="${x + w / 2}" y="${200 - barH - 25}" text-anchor="middle" font-size="16" fill="#1f2a44" font-weight="bold">${m.count}</text>` : ""}`;
+      ${m.count > 0 ? `<text x="${x + w / 2}" y="${200 - barH - 25}" text-anchor="middle" font-size="16" fill="#302831" font-weight="bold">${m.count}</text>` : ""}`;
   }).join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -331,13 +331,13 @@ function buildSignalChartSvg(befindenData: Befinden[], seizures: Seizure[], symp
     return { x, y: 200 - normalized };
   }).filter(Boolean) as { x: number; y: number }[];
 
-  const polyline = points.length > 1 ? `<polyline points="${points.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#9ed2be" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>` : "";
+  const polyline = points.length > 1 ? `<polyline points="${points.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#92A58C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>` : "";
 
   const seizureLines = days.map((day, i) => {
     const hasSeizure = seizures.some((s) => isSameDay(parseISO(s.date), day));
     if (!hasSeizure) return "";
     const x = days.length > 1 ? (i / (days.length - 1)) * 1000 : 500;
-    return `<line x1="${x}" y1="200" x2="${x}" y2="0" stroke="#1f2a44" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>`;
+    return `<line x1="${x}" y1="200" x2="${x}" y2="0" stroke="#302831" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>`;
   }).join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -800,7 +800,7 @@ export default function EinstellungenPage() {
       <ProtectedRoute>
         <div className="flex min-h-screen items-center justify-center">
           <div className="flex flex-col items-center gap-[var(--spacing-s)]">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DDE7E2] border-t-[#3E7C67]" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DDDDDD] border-t-[#63465E]" />
             <p className="text-body-small text-foreground-500">Einstellungen werden geladen...</p>
           </div>
         </div>
@@ -811,13 +811,13 @@ export default function EinstellungenPage() {
   // ── Page ──
   return (
     <ProtectedRoute>
-      <div className="min-h-screen pb-20 xl:pb-0 px-[var(--spacing-s)] sm:px-[var(--spacing-m)] md:px-[var(--spacing-l)] lg:px-[var(--spacing-xl)] xl:px-[var(--spacing-2xl)] 2xl:px-[var(--spacing-3xl)] py-[var(--spacing-2xs)] sm:py-[var(--spacing-s)] md:py-[var(--spacing-m)] lg:py-[var(--spacing-l)] xl:py-[var(--spacing-xl)] 2xl:py-[var(--spacing-2xl)] text-foreground-900" style={{ background: "#F2F6F4" }}>
+      <div className="min-h-screen pb-20 xl:pb-0 px-[var(--spacing-s)] sm:px-[var(--spacing-m)] md:px-[var(--spacing-l)] lg:px-[var(--spacing-xl)] xl:px-[var(--spacing-2xl)] 2xl:px-[var(--spacing-3xl)] py-[var(--spacing-2xs)] sm:py-[var(--spacing-s)] md:py-[var(--spacing-m)] lg:py-[var(--spacing-l)] xl:py-[var(--spacing-xl)] 2xl:py-[var(--spacing-2xl)] text-foreground-900" style={{ background: "#F8F6F8" }}>
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-[var(--spacing-m)] sm:gap-[var(--spacing-l)] md:gap-[var(--spacing-xl)]">
 
           {/* ── Header ── */}
           <div className="space-y-[var(--spacing-xs)]">
             <div className="py-[var(--spacing-s)] sm:py-[var(--spacing-m)]">
-              <h1 className="text-h4 sm:text-h3 font-semibold leading-tight tracking-tight text-center" style={{ color: "#1E3F34" }}>
+              <h1 className="text-h4 sm:text-h3 font-semibold leading-tight tracking-tight text-center" style={{ color: "#302831" }}>
                 Einstellungen
               </h1>
             </div>
@@ -858,7 +858,7 @@ export default function EinstellungenPage() {
                       </p>
                     )}
                     <div className="space-y-[var(--spacing-xs)]">
-                      <label className="text-[15px] font-medium text-[#1E3F34]">
+                      <label className="text-[15px] font-medium text-[#302831]">
                         Diagnose / medizinisch notwendige Information
                       </label>
                       <textarea
@@ -936,7 +936,7 @@ export default function EinstellungenPage() {
                     <button
                       type="button"
                       onClick={startDeleteFlow}
-                      className="text-[12px] text-foreground-400 transition hover:text-[#C94B4B]"
+                      className="text-[12px] text-foreground-400 transition hover:text-[#B8323C]"
                     >
                       Konto löschen
                     </button>
@@ -999,7 +999,7 @@ export default function EinstellungenPage() {
                   <button
                     type="button"
                     onClick={openFeedbackModal}
-                    className="text-body-small font-medium text-[#3E7C67] transition hover:text-[#346B59]"
+                    className="text-body-small font-medium text-[#63465E] transition hover:text-[#51394D]"
                   >
                     Feedback senden
                   </button>
@@ -1043,9 +1043,9 @@ export default function EinstellungenPage() {
                     <p>Die Verbindung läuft über HTTPS. Passwörter werden gehasht gespeichert. Gesundheitsdaten sind nur mit deinem Login über die API zugänglich; sie werden in der Datenbank nicht feldweise verschlüsselt. Du kannst deine Daten exportieren oder dein Konto vollständig löschen.</p>
                     <p>Die Datenverarbeitung erfolgt in Übereinstimmung mit dem Schweizer Datenschutzgesetz (DSG) und der DSGVO.</p>
                     <p>
-                      <a href="/datenschutz" className="text-[#3E7C67] underline underline-offset-2">Vollständige Datenschutzerklärung</a>
+                      <a href="/datenschutz" className="text-[#63465E] underline underline-offset-2">Vollständige Datenschutzerklärung</a>
                       {" · "}
-                      <a href="/impressum" className="text-[#3E7C67] underline underline-offset-2">Impressum</a>
+                      <a href="/impressum" className="text-[#63465E] underline underline-offset-2">Impressum</a>
                     </p>
                   </div>
                 </div>
@@ -1063,9 +1063,9 @@ export default function EinstellungenPage() {
                       <p>EpiDoc – Digitales Epilepsie-Tagebuch (Prototyp/Pilot)</p>
                       <p>{LEGAL_OPERATOR.name}</p>
                       <p>{LEGAL_OPERATOR.street}, {LEGAL_OPERATOR.zipCity}, {LEGAL_OPERATOR.country}</p>
-                      <p>Kontakt: <a href={`mailto:${LEGAL_OPERATOR.email}`} className="text-[#3E7C67]">{LEGAL_OPERATOR.email}</a></p>
+                      <p>Kontakt: <a href={`mailto:${LEGAL_OPERATOR.email}`} className="text-[#63465E]">{LEGAL_OPERATOR.email}</a></p>
                       <p className="mt-1">
-                        <a href="/impressum" className="text-[#3E7C67] underline underline-offset-2">Vollständiges Impressum</a>
+                        <a href="/impressum" className="text-[#63465E] underline underline-offset-2">Vollständiges Impressum</a>
                       </p>
                     </div>
                   </div>
@@ -1084,8 +1084,8 @@ export default function EinstellungenPage() {
           <div className="w-full max-w-md rounded-xl bg-white shadow-lg border border-background-200/60 overflow-hidden">
             <div className="p-[var(--spacing-m)] space-y-[var(--spacing-s)]">
               <div className="flex items-center gap-[var(--spacing-xs)]">
-                <IconWarning className="w-5 h-5 text-[#C94B4B] shrink-0" />
-                <h2 className="text-h4 font-semibold text-[#1E3F34]">Konto wirklich löschen?</h2>
+                <IconWarning className="w-5 h-5 text-[#B8323C] shrink-0" />
+                <h2 className="text-h4 font-semibold text-[#302831]">Konto wirklich löschen?</h2>
               </div>
               <div className="space-y-1">
                 <p className="text-body-small text-foreground-700">
@@ -1123,8 +1123,8 @@ export default function EinstellungenPage() {
       {showFeedbackModal && (
         <InlineModal title="Feedback senden" onClose={closeFeedbackModal}>
           <div className="space-y-[var(--spacing-xs)]">
-            <label className="text-[15px] font-medium text-[#1E3F34]">
-              Feedback-Typ <span className="text-[12px] font-normal text-[#9AADA5]">Pflicht</span>
+            <label className="text-[15px] font-medium text-[#302831]">
+              Feedback-Typ <span className="text-[12px] font-normal text-[#756B75]">Pflicht</span>
             </label>
             <select
               value={feedbackForm.type}
@@ -1137,8 +1137,8 @@ export default function EinstellungenPage() {
             </select>
           </div>
           <div className="space-y-[var(--spacing-xs)]">
-            <label className="text-[15px] font-medium text-[#1E3F34]">
-              Nachricht <span className="text-[12px] font-normal text-[#9AADA5]">Pflicht</span>
+            <label className="text-[15px] font-medium text-[#302831]">
+              Nachricht <span className="text-[12px] font-normal text-[#756B75]">Pflicht</span>
             </label>
             <textarea
               value={feedbackForm.message}
@@ -1156,11 +1156,11 @@ export default function EinstellungenPage() {
                     className="h-full rounded-full transition-all duration-300 ease-out"
                     style={{
                       width: `${Math.min((feedbackForm.message.trim().length / 10) * 100, 100)}%`,
-                      background: feedbackForm.message.trim().length >= 10 ? "#D6EAE2" : "#E2E8E5",
+                      background: feedbackForm.message.trim().length >= 10 ? "#E6EBE2" : "#E2E8E5",
                     }}
                   />
                 </div>
-                <span className={`text-[11px] tabular-nums transition-colors ${feedbackForm.message.trim().length >= 10 ? "text-[#3E7C67]" : "text-foreground-300"}`}>
+                <span className={`text-[11px] tabular-nums transition-colors ${feedbackForm.message.trim().length >= 10 ? "text-[#63465E]" : "text-foreground-300"}`}>
                   {feedbackForm.message.trim().length >= 10 ? "✓" : `${feedbackForm.message.trim().length}/10`}
                 </span>
               </div>

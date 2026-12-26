@@ -37,10 +37,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
   const selectId = useMemo(() => id || generatedId, [id, generatedId]);
   const hasError = !!error;
 
-  const baseClasses = 'text-body rounded-xl border bg-white text-[#1F352D] placeholder:text-[#6B7C74] focus:outline-none focus:ring-1 transition appearance-none';
+  const baseClasses = 'text-body rounded-xl border bg-white text-[#302831] placeholder:text-[#756B75] focus:outline-none focus:ring-1 transition appearance-none';
   const stateClasses = hasError
     ? 'border-warning-500 focus:border-warning-500 focus:ring-warning-200'
-    : 'border-[#DDE7E2] focus:border-[#3E7C67] focus:ring-[#3E7C67]/20';
+    : 'border-[#DDDDDD] focus:border-[#63465E] focus:ring-[#63465E]/20';
   const sizeClasses = 'px-4 py-2.5';
   const widthClass = fullWidth ? 'w-full' : '';
 
@@ -55,7 +55,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
       {label && (
         <label
           htmlFor={selectId}
-          className="text-body block font-medium text-[#2E4A3F]"
+          className="text-body block font-medium text-[#302831]"
         >
           {label}
           {props.required && <span className="text-foreground-800 ml-1">*</span>}
@@ -105,7 +105,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
         </p>
       )}
       {helperText && !error && (
-        <p id={`${selectId}-helper`} className="text-body-small text-[#4F6A5F]">
+        <p id={`${selectId}-helper`} className="text-body-small text-[#756B75]">
           {helperText}
         </p>
       )}

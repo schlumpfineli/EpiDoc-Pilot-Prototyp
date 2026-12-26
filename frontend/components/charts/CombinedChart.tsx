@@ -46,16 +46,16 @@ interface CombinedChartProps {
 
 // Farbpalette für Medikamente
 const MEDICATION_COLORS = [
-  "#EF4444", // rot
-  "#3B82F6", // blau
-  "#10B981", // grün
-  "#F59E0B", // orange
-  "#8B5CF6", // violett
-  "#EC4899", // pink
-  "#06B6D4", // cyan
-  "#84CC16", // lime
-  "#F97316", // orange-rot
-  "#6366F1", // indigo
+  "#63465E",
+  "#92A58C",
+  "#287A4D",
+  "#A66B13",
+  "#805D7A",
+  "#748D6D",
+  "#B8323C",
+  "#C0A8BD",
+  "#5B7455",
+  "#51394D",
 ];
 
 export default function CombinedChart({
@@ -180,7 +180,7 @@ export default function CombinedChart({
   const CustomDot = (props: any) => {
     const { cx, cy, payload } = props;
     if (payload.wellBeing === null || payload.wellBeing === undefined) return null;
-    return <Dot cx={cx} cy={cy} r={4} fill="#14B8A6" stroke="#fff" strokeWidth={2} />;
+    return <Dot cx={cx} cy={cy} r={4} fill="#92A58C" stroke="#fff" strokeWidth={2} />;
   };
 
   // Format für X-Achse
@@ -223,14 +223,14 @@ export default function CombinedChart({
         >
           <CartesianGrid
             strokeDasharray="0"
-            stroke="#cbd5e1"
+            stroke="#DDDDDD"
             horizontal={true}
             vertical={false}
           />
           <XAxis
             dataKey="date"
             tickFormatter={formatXAxis}
-            tick={{ fontSize: 12, fill: "#64748b" }}
+            tick={{ fontSize: 12, fill: "#756B75" }}
             interval={isLongRange ? "preserveStartEnd" : 0}
             angle={isLongRange ? -45 : 0}
             textAnchor={isLongRange ? "end" : "middle"}
@@ -240,7 +240,7 @@ export default function CombinedChart({
           <YAxis
             domain={[0, 10]}
             ticks={[]}
-            tick={{ fontSize: 12, fill: "#475569", fontWeight: 500 }}
+            tick={{ fontSize: 12, fill: "#756B75", fontWeight: 500 }}
             width={0}
             hide={hasWellBeingData || hasMedicationData}
           />
@@ -270,7 +270,7 @@ export default function CombinedChart({
                 // Entferne Duplikate und sortiere
                 return [...new Set(ticks)].sort((a, b) => a - b);
               })()}
-              tick={{ fontSize: 12, fill: "#475569", fontWeight: 500 }}
+              tick={{ fontSize: 12, fill: "#756B75", fontWeight: 500 }}
               width={50}
               label={{ value: 'Dosierung', angle: 90, position: 'insideRight' }}
             />
@@ -282,7 +282,7 @@ export default function CombinedChart({
               orientation="right"
               domain={[0, 10]}
               ticks={[0, 2, 4, 6, 8, 10]}
-              tick={{ fontSize: 12, fill: "#475569", fontWeight: 500 }}
+              tick={{ fontSize: 12, fill: "#756B75", fontWeight: 500 }}
               width={40}
               label={{ value: 'Befinden (0-10)', angle: 90, position: 'insideRight' }}
             />
@@ -290,8 +290,8 @@ export default function CombinedChart({
           {/* Balken für Anfälle (hintergrund, halbtransparent) - immer auf Standard-Skala 0-10, keine yAxisId */}
           <Bar
             dataKey="seizures"
-            fill="rgba(79,70,229,0.25)"
-            stroke="rgba(79,70,229,0.6)"
+            fill="rgba(99,70,94,0.25)"
+            stroke="rgba(99,70,94,0.6)"
             strokeWidth={1}
             radius={[2, 2, 0, 0]}
             barSize={is7Days ? 30 : undefined}  // Feste Balkenbreite für 7 Tage (kleiner)
@@ -308,7 +308,7 @@ export default function CombinedChart({
               yAxisId="right"
               type="monotone"
               dataKey="wellBeing"
-              stroke="#14B8A6"
+              stroke="#92A58C"
               strokeWidth={2}
               dot={<CustomDot />}
               activeDot={false}
@@ -322,7 +322,7 @@ export default function CombinedChart({
                 yAxisId="right"
                 type="monotone"
                 dataKey="medication"
-                stroke="#22C55E"
+                stroke="#287A4D"
                 strokeWidth={2}
                 dot={(props: any) => {
                   // Zeige Dot an Übergangspunkten (wo sich die Dosierung ändert) und am Starttag
@@ -345,7 +345,7 @@ export default function CombinedChart({
                   
                   // Dot anzeigen am Starttag oder bei Dosierungsänderung
                   if (isStartDay || isTransition) {
-                    return <Dot cx={cx} cy={cy} r={5} fill="#22C55E" stroke="#fff" strokeWidth={2} />;
+                    return <Dot cx={cx} cy={cy} r={5} fill="#287A4D" stroke="#fff" strokeWidth={2} />;
                   }
                   return null;
                 }}

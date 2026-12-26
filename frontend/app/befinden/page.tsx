@@ -62,8 +62,8 @@ type CustomSymptom = {
 
 const BEFINDEN_CARD = {
   default: { title: '#2F4F43', chevron: '#5F7D72' },
-  expanded: { chevron: '#3F7A63' },
-  bewertet: { valueText: '#2E6F57', checkIcon: '#3F7A63' },
+  expanded: { chevron: '#63465E' },
+  bewertet: { valueText: '#63465E', checkIcon: '#63465E' },
 } as const;
 
 export default function BefindenPage() {
@@ -525,8 +525,8 @@ export default function BefindenPage() {
 
   const getRatingTextClass = (rating: number, isEditingSaved: boolean = false): string => {
     if (isEditingSaved) return ''; // use inline style for bewertet value
-    if (rating <= 4) return 'text-[#1F352D]';
-    return 'text-[#4F6B63]';
+    if (rating <= 4) return 'text-[#302831]';
+    return 'text-[#756B75]';
   };
 
   const getSliderStyle = (rating: number | null): React.CSSProperties => {
@@ -624,8 +624,8 @@ export default function BefindenPage() {
                 disabled={isSaving}
                 className={`flex-1 rounded-lg py-1.5 text-body-small font-medium transition-colors duration-150 ease-out ${
                   isActive
-                    ? 'bg-[#D6EAE2] text-[#1F352D]'
-                    : 'bg-[#E4F2EC] text-[#6B8078] hover:bg-[#D6EAE2]/50'
+                    ? 'bg-[#E6EBE2] text-[#302831]'
+                    : 'bg-[#EDE5EC] text-[#756B75] hover:bg-[#E6EBE2]/50'
                 }`}
               >
                 {value}
@@ -664,10 +664,10 @@ export default function BefindenPage() {
         {tempRating !== null && (
           <div className="flex flex-col items-center gap-0.5 pt-2 transition-opacity duration-150 ease-out">
             <span className={`text-[2.5rem] font-semibold leading-none tracking-tight ${getRatingTextClass(tempRating, existingRating !== null)}`} style={existingRating !== null ? { color: BEFINDEN_CARD.bewertet.valueText } : undefined}>{tempRating}</span>
-            <p className="text-[12px] text-[#7A9088] mt-1">
+            <p className="text-[12px] text-[#756B75] mt-1">
               {getScaleDescription(tempRating)}
             </p>
-            <p className="text-[11px] text-[#7A9088] mt-2">
+            <p className="text-[11px] text-[#756B75] mt-2">
               Danke, dass du das festhältst.
             </p>
             {existingRating !== null && (
@@ -677,7 +677,7 @@ export default function BefindenPage() {
                   e.stopPropagation();
                   deleteEntry(dateStr, itemId, selectedTimeSlot);
                 }}
-                className="mt-1 text-[12px] text-[#7A9088] hover:text-[#4F6B63] transition-colors"
+                className="mt-1 text-[12px] text-[#756B75] hover:text-[#756B75] transition-colors"
               >
                 Eintrag löschen
               </button>
@@ -694,7 +694,7 @@ export default function BefindenPage() {
           return (
             <div className="mt-5 space-y-3 border-t border-background-200/40 pt-5">
               <div>
-                <label className="mb-1 block text-[15px] font-medium text-[#1E3F34]">
+                <label className="mb-1 block text-[15px] font-medium text-[#302831]">
                   Name des Medikaments
                 </label>
                 <input
@@ -704,11 +704,11 @@ export default function BefindenPage() {
                     setMedicationName((prev) => ({ ...prev, [medicationKey]: e.target.value }));
                   }}
                   placeholder="z.B. Lamotrigin"
-                  className="w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20"
+                  className="w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[15px] font-medium text-[#1E3F34]">
+                <label className="mb-1 block text-[15px] font-medium text-[#302831]">
                   Warum? (wenn du möchtest)
                 </label>
                 <input
@@ -718,7 +718,7 @@ export default function BefindenPage() {
                     setMedicationReason((prev) => ({ ...prev, [medicationKey]: e.target.value }));
                   }}
                   placeholder="z.B. Vergessen, Nebenwirkungen"
-                  className="w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20"
+                  className="w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
                 />
               </div>
             </div>
@@ -750,7 +750,7 @@ export default function BefindenPage() {
                   saveChanges(itemId, selectedTimeSlot);
                 }}
                 disabled={isSaving}
-                className="rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#346B59] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#51394D] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Speichern
               </button>
@@ -762,7 +762,7 @@ export default function BefindenPage() {
                   deleteEntry(dateStr, itemId, selectedTimeSlot);
                 }}
                 disabled={isSaving}
-                className="text-[11px] text-[#7A9088] hover:text-[#4F6B63] transition-colors disabled:opacity-50"
+                className="text-[11px] text-[#756B75] hover:text-[#756B75] transition-colors disabled:opacity-50"
               >
                 Eintrag entfernen
               </button>
@@ -872,10 +872,10 @@ export default function BefindenPage() {
   const getChipClass = (isSelected: boolean, hasEntry: boolean = false): string =>
     `relative flex flex-col w-full min-h-12 items-center justify-center gap-1 rounded-xl px-3 py-2 text-body-small border ${
       isSelected
-        ? 'bg-[#B7D9C8] border-[#9FC5B2] text-[#1F352D] font-semibold'
+        ? 'bg-[#EDE5EC] border-[#C0A8BD] text-[#302831] font-semibold'
         : hasEntry
           ? 'bg-[#C2DBCF] border-[#A8C9B9] text-[#2F4F43] font-medium'
-          : 'bg-[#EEF4F1] border-transparent text-[#7A9088] hover:bg-[#E4F2EC] hover:text-[#4F6B63]'
+          : 'bg-[#EDE5EC] border-transparent text-[#756B75] hover:bg-[#EDE5EC] hover:text-[#756B75]'
     }`;
 
   const renderStatusBadge = (hasEntry: boolean, avgRating: number | null) => {
@@ -904,7 +904,7 @@ export default function BefindenPage() {
     const selectedTimeSlot = expandedTimeSlots[itemId] || null;
     return (
       <div className="border-t border-background-200/40 p-5">
-        <p className="text-[11px] text-[#7A9088] mb-3">Wann war das?</p>
+        <p className="text-[11px] text-[#756B75] mb-3">Wann war das?</p>
         <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TIME_SLOTS.map((slot) => {
             const isSelected = selectedTimeSlot === slot.id;
@@ -927,17 +927,17 @@ export default function BefindenPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen pb-20 xl:pb-0" style={{ background: "#F2F6F4" }}>
+      <div className="min-h-screen pb-20 xl:pb-0" style={{ background: "#F8F6F8" }}>
         {/* Hero – full width */}
-        <div className="w-full pt-10 pb-8 mb-8" style={{ background: "linear-gradient(180deg, #E4F2EC 0%, #F2F6F4 100%)" }}>
+        <div className="w-full pt-10 pb-8 mb-8" style={{ background: "linear-gradient(180deg, #EDE5EC 0%, #F8F6F8 100%)" }}>
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-center text-h4 sm:text-h3 font-medium" style={{ color: "#1F3E35" }}>
               {t("Wie geht es dir heute?")}
             </h1>
-            <p className="mt-1 text-center text-body-small" style={{ color: "#4F6B63" }}>
+            <p className="mt-1 text-center text-body-small" style={{ color: "#756B75" }}>
               {format(selectedDate, 'd. MMMM yyyy', { locale: de })}
             </p>
-            <p className="mt-3 text-center text-[13px]" style={{ color: "#6B8078" }}>
+            <p className="mt-3 text-center text-[13px]" style={{ color: "#756B75" }}>
               Ein kurzer Check-in hilft dir, Muster zu erkennen.
             </p>
           </div>
@@ -960,13 +960,13 @@ export default function BefindenPage() {
 
           {/* ═══ SEKTION 1: Deine Symptome ═══ */}
           <div className="mb-8">
-            <h2 className="text-body font-medium text-[#1F352D] mb-1">
+            <h2 className="text-body font-medium text-[#302831] mb-1">
               Deine Symptome
             </h2>
-            <p className="text-[13px] text-[#7A9088] mb-4">
+            <p className="text-[13px] text-[#756B75] mb-4">
               Symptome, die du regelmäßig erfasst.
             </p>
-            <div className="rounded-2xl divide-y divide-background-200/40 overflow-hidden" style={{ background: '#FFFFFF', boxShadow: '0 2px 6px rgba(47,79,67,0.06)' }}>
+            <div className="rounded-2xl divide-y divide-background-200/40 overflow-hidden" style={{ background: '#FFFFFF', boxShadow: '0 2px 6px rgba(48,40,49,0.06)' }}>
               {personalItemIds.map((itemId) => {
                 const item = allItems.find((i) => i.id === itemId) || coreItems.find((i) => i.id === itemId);
                 if (!item) return null;
@@ -991,10 +991,10 @@ export default function BefindenPage() {
           {/* ═══ SEKTION 2: Weitere Symptome ═══ */}
           {(weitereItems.length > 0 || customSymptoms.length > 0) && (
             <div className="mb-8">
-              <h2 className="text-[13px] font-medium text-[#6B8078] mb-4">
+              <h2 className="text-[13px] font-medium text-[#756B75] mb-4">
                 Weitere Symptome
               </h2>
-              <div className="rounded-2xl divide-y divide-background-200/40 overflow-hidden" style={{ background: '#FFFFFF', boxShadow: '0 2px 6px rgba(47,79,67,0.06)' }}>
+              <div className="rounded-2xl divide-y divide-background-200/40 overflow-hidden" style={{ background: '#FFFFFF', boxShadow: '0 2px 6px rgba(48,40,49,0.06)' }}>
                 {(showAllWeitere ? weitereItems : weitereItems.slice(0, WEITERE_INITIAL_COUNT)).map((item) => {
                   const { hasEntry, avgRating } = getItemStats(item.id);
                   const isExpanded = expandedItems[item.id];
@@ -1027,7 +1027,7 @@ export default function BefindenPage() {
                           </div>
                         </button>
                         <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleRemoveCustomSymptom(item.id); }}
-                          className="flex h-8 w-10 flex-shrink-0 items-center justify-center mr-2 text-[#7A9088] transition-colors hover:text-[#4F6B63]" aria-label="Entfernen">
+                          className="flex h-8 w-10 flex-shrink-0 items-center justify-center mr-2 text-[#756B75] transition-colors hover:text-[#756B75]" aria-label="Entfernen">
                           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" /></svg>
                         </button>
                       </div>
@@ -1042,14 +1042,14 @@ export default function BefindenPage() {
                     <div className="flex max-w-sm items-center gap-2">
                       <input ref={newSymptomInputRef} type="text" value={newCustomSymptomName} onChange={(e) => setNewCustomSymptomName(e.target.value)}
                         placeholder="Name eingeben…" autoComplete="off"
-                        className="min-w-0 flex-1 rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20"
+                        className="min-w-0 flex-1 rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
                         onKeyDown={(e) => { if (e.key === 'Enter') handleAddCustomSymptom(); if (e.key === 'Escape') { setNewCustomSymptomName(''); setShowAddCustomSymptom(false); } }}
                       />
-                      <button type="button" onClick={handleAddCustomSymptom} className="shrink-0 rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white hover:bg-[#346B59] transition">Speichern</button>
-                      <button type="button" onClick={() => { setNewCustomSymptomName(''); setShowAddCustomSymptom(false); }} className="text-[12px] text-[#7A9088] hover:text-[#4F6B63] transition">Abbrechen</button>
+                      <button type="button" onClick={handleAddCustomSymptom} className="shrink-0 rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white hover:bg-[#51394D] transition">Speichern</button>
+                      <button type="button" onClick={() => { setNewCustomSymptomName(''); setShowAddCustomSymptom(false); }} className="text-[12px] text-[#756B75] hover:text-[#756B75] transition">Abbrechen</button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setShowAddCustomSymptom(true)} className="flex items-center gap-2 text-[13px] text-[#6B8078] hover:text-[#1F352D] transition">
+                    <button type="button" onClick={() => setShowAddCustomSymptom(true)} className="flex items-center gap-2 text-[13px] text-[#756B75] hover:text-[#302831] transition">
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" /></svg>
                       Eigenes Symptom hinzufügen
                     </button>
@@ -1058,13 +1058,13 @@ export default function BefindenPage() {
               </div>
 
               {!showAllWeitere && weitereItems.length > WEITERE_INITIAL_COUNT && (
-                <button type="button" onClick={() => setShowAllWeitere(true)} className="mt-3 flex items-center gap-1.5 text-[13px] text-[#6B8078] hover:text-[#1F352D] transition mx-auto">
+                <button type="button" onClick={() => setShowAllWeitere(true)} className="mt-3 flex items-center gap-1.5 text-[13px] text-[#756B75] hover:text-[#302831] transition mx-auto">
                   <span>{weitereItems.length - WEITERE_INITIAL_COUNT} weitere anzeigen</span>
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" /></svg>
                 </button>
               )}
               {showAllWeitere && weitereItems.length > WEITERE_INITIAL_COUNT && (
-                <button type="button" onClick={() => setShowAllWeitere(false)} className="mt-3 flex items-center gap-1.5 text-[13px] text-[#7A9088] hover:text-[#4F6B63] transition mx-auto">
+                <button type="button" onClick={() => setShowAllWeitere(false)} className="mt-3 flex items-center gap-1.5 text-[13px] text-[#756B75] hover:text-[#756B75] transition mx-auto">
                   <span>Weniger anzeigen</span>
                   <svg className="h-3 w-3 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" /></svg>
                 </button>
@@ -1077,8 +1077,8 @@ export default function BefindenPage() {
       {/* Snackbar für Undo nach Löschen */}
       {undoState && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="flex items-center gap-3 rounded-xl bg-[#FFFFFF] px-4 py-3 border border-[#D6EAE2]">
-            <span className="text-body-small text-[#4F6B63]">Eintrag gelöscht</span>
+          <div className="flex items-center gap-3 rounded-xl bg-[#FFFFFF] px-4 py-3 border border-[#E6EBE2]">
+            <span className="text-body-small text-[#756B75]">Eintrag gelöscht</span>
             <button type="button" onClick={undoDelete} className="text-body-small font-medium text-primary-500 hover:text-primary-600 transition-colors">
               Rückgängig
             </button>

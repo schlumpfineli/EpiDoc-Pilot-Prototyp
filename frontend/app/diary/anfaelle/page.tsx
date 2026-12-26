@@ -58,6 +58,17 @@ type SeizureFormData = {
   video: File | null;
 };
 
+function calendarDateFromApi(value: string): string {
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : format(parseISO(value), "yyyy-MM-dd");
+}
+
+function clockTimeFromApi(value?: string | null): string {
+  if (!value) return "";
+  const match = value.match(/^(\d{2}):(\d{2})/);
+  return match ? `${match[1]}:${match[2]}` : "";
+}
+
 const seizureTypes = [
   "Absencen",
   "Myoklonische Anfälle",
@@ -98,6 +109,27 @@ const triggerOptions = [
   "Infektion",
 ];
 
+const RETIRED_TRIGGER_LABELS: Record<string, string> = {
+  "zu wenig schlaf wegen nachtdienst": "Schlafmangel",
+  "streit mit chef": "",
+};
+
+function remapTriggerLabel(label: string): string {
+  return RETIRED_TRIGGER_LABELS[label.trim().toLowerCase()] ?? label;
+}
+
+function remapTriggerLabels(labels: string[]): string[] {
+  const seen = new Set<string>();
+  const mapped: string[] = [];
+  for (const label of labels) {
+    const next = remapTriggerLabel(label);
+    if (!next || seen.has(next)) continue;
+    seen.add(next);
+    mapped.push(next);
+  }
+  return mapped;
+}
+
 // Selbst eingetragene Auffälligkeiten/Auslöser liegen im Backend, lokal nur als Offline-Cache
 const CUSTOM_OPTIONS_CACHE_KEY = "diary-custom-options";
 
@@ -110,7 +142,8 @@ function sanitizeCustomOptions(value: unknown): SeizureCustomOption[] {
       typeof entry === "object" &&
       entry !== null &&
       typeof (entry as SeizureCustomOption).id === "number" &&
-      typeof (entry as SeizureCustomOption).label === "string"
+      typeof (entry as SeizureCustomOption).label === "string" &&
+      !((entry as SeizureCustomOption).label.trim().toLowerCase() in RETIRED_TRIGGER_LABELS)
   );
 }
 
@@ -163,15 +196,18 @@ function newCustomLabels(
   builtIn: readonly string[]
 ): string[] {
   const known = new Set(
-    [...existing.map((option) => option.label), ...builtIn].map((label) => label.toLowerCase())
+    [...existing.map((option) => option.label), ...builtIn, ...Object.values(RETIRED_TRIGGER_LABELS)]
+      .map((label) => label.toLowerCase())
   );
   const fresh: string[] = [];
 
   for (const label of splitCustomEntries(raw)) {
-    const key = label.toLowerCase();
-    if (known.has(key)) continue;
+    const mapped = remapTriggerLabel(label);
+    if (!mapped) continue;
+    const key = mapped.toLowerCase();
+    if (known.has(key) || key in RETIRED_TRIGGER_LABELS) continue;
     known.add(key);
-    fresh.push(label);
+    fresh.push(mapped);
   }
 
   return fresh;
@@ -261,10 +297,10 @@ function ScrollTimeSelect({
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={ariaLabel}
-        className={`w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] text-left focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 cursor-pointer flex items-center justify-between ${isOpen ? "border-[#3E7C67] ring-1 ring-[#3E7C67]/20 text-[#1E3F34]" : ""}`}
+        className={`w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] text-left focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 cursor-pointer flex items-center justify-between ${isOpen ? "border-[#63465E] ring-1 ring-[#63465E]/20 text-[#302831]" : ""}`}
       >
         <span>{value}</span>
-        <svg className={`h-3.5 w-3.5 text-[#9AADA5] shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className={`h-3.5 w-3.5 text-[#756B75] shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -295,7 +331,7 @@ function ScrollTimeSelect({
                     onChange(opt);
                     setIsOpen(false);
                   }}
-                  className={`w-full h-full px-3 text-[13px] text-left hover:bg-primary-50 focus:bg-primary-50 focus:outline-none transition-opacity ${opt === value ? "bg-primary-100 font-medium text-primary-800" : "text-[#4F6B63]"}`}
+                  className={`w-full h-full px-3 text-[13px] text-left hover:bg-primary-50 focus:bg-primary-50 focus:outline-none transition-opacity ${opt === value ? "bg-primary-100 font-medium text-primary-800" : "text-[#756B75]"}`}
                 >
                   {opt}
                 </button>
@@ -318,7 +354,7 @@ function FormSection({
   return (
     <section className="space-y-[var(--spacing-m)]">
       {title ? (
-        <h3 className="text-[13px] font-medium tracking-wide text-[#7A9088]">{title}</h3>
+        <h3 className="text-[13px] font-medium tracking-wide text-[#756B75]">{title}</h3>
       ) : null}
       <div className="space-y-[var(--spacing-xl)]">{children}</div>
     </section>
@@ -334,8 +370,8 @@ function FormFieldLabel({
 }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <span className="text-[15px] font-medium text-[#1E3F34]">{children}</span>
-      {hint ? <span className="text-[12px] font-normal text-[#9AADA5]">{hint}</span> : null}
+      <span className="text-[15px] font-medium text-[#302831]">{children}</span>
+      {hint ? <span className="text-[12px] font-normal text-[#756B75]">{hint}</span> : null}
     </div>
   );
 }
@@ -375,13 +411,13 @@ function CustomOptionAdder({
           }
         }}
         placeholder={placeholder}
-        className="min-w-0 flex-1 rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20"
+        className="min-w-0 flex-1 rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
       />
       <button
         type="button"
         onClick={() => void submit()}
         disabled={busy || value.trim() === ""}
-        className="shrink-0 rounded-full border border-[#DDE7E2] px-3 py-1.5 text-[13px] font-medium text-[#4F6B63] transition hover:bg-[#EEF4F1] disabled:opacity-40"
+        className="shrink-0 rounded-full border border-[#DDDDDD] px-3 py-1.5 text-[13px] font-medium text-[#756B75] transition hover:bg-[#EDE5EC] disabled:opacity-40"
       >
         Hinzufügen
       </button>
@@ -412,8 +448,8 @@ function ChoiceChips({
             key={option}
             className={`inline-flex max-w-full items-center rounded-full ${
               isOn
-                ? "bg-[#3E7C67] text-white"
-                : "border border-[#DDE7E2] bg-white text-[#1F352D]"
+                ? "bg-[#63465E] text-white"
+                : "border border-[#DDDDDD] bg-white text-[#302831]"
             }`}
           >
             <button
@@ -421,7 +457,7 @@ function ChoiceChips({
               aria-pressed={isOn}
               onClick={() => onToggle(option)}
               className={`max-w-full truncate px-3 py-1.5 text-left text-[13px] leading-snug transition ${
-                isOn ? "text-white" : "text-[#4F6B63] hover:bg-[#F2F6F4]"
+                isOn ? "text-white" : "text-[#756B75] hover:bg-[#F8F6F8]"
               } ${isCustom ? "pr-1" : ""}`}
             >
               {option}
@@ -431,7 +467,7 @@ function ChoiceChips({
                 type="button"
                 onClick={() => onRemoveCustom(option)}
                 className={`mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                  isOn ? "text-white/80 hover:bg-white/15" : "text-[#6B7C74] hover:bg-[#EEF4F1]"
+                  isOn ? "text-white/80 hover:bg-white/15" : "text-[#756B75] hover:bg-[#EDE5EC]"
                 }`}
                 aria-label={`${option} entfernen`}
               >
@@ -517,7 +553,9 @@ export default function DiaryPage() {
     [customOptions.after_effects]
   );
   const customTriggerLabels = useMemo(
-    () => customOptions.triggers.map((option) => option.label),
+    () => customOptions.triggers
+      .map((option) => option.label)
+      .filter((label) => !(label.trim().toLowerCase() in RETIRED_TRIGGER_LABELS)),
     [customOptions.triggers]
   );
   const afterEffectsChoices = useMemo(
@@ -644,7 +682,7 @@ export default function DiaryPage() {
       const loadedEntries: Record<string, DiaryEntry> = {};
       
       response.data.forEach((seizure) => {
-        const dateStr = format(parseISO(seizure.date), "yyyy-MM-dd");
+        const dateStr = calendarDateFromApi(seizure.date);
         
         if (!loadedEntries[dateStr]) {
           loadedEntries[dateStr] = {
@@ -657,7 +695,7 @@ export default function DiaryPage() {
         }
         
         // Konvertiere Seizure zu SeizureFormData
-        const seizureTime = format(parseISO(seizure.date), "HH:mm");
+        const seizureTime = clockTimeFromApi(seizure.time);
         const seizureData: SeizureFormData = {
           id: seizure.id,
           type: Array.isArray(seizure.type) ? seizure.type : [],
@@ -673,8 +711,8 @@ export default function DiaryPage() {
           durationSeconds: seizure.duration_seconds ? String(seizure.duration_seconds) : "",
           afterEffects: Array.isArray(seizure.after_effects) ? seizure.after_effects : [],
           customAfterEffects: seizure.custom_after_effects || "",
-          triggers: Array.isArray(seizure.triggers) ? seizure.triggers : [],
-          customTriggers: seizure.custom_triggers || "",
+          triggers: remapTriggerLabels(Array.isArray(seizure.triggers) ? seizure.triggers : []),
+          customTriggers: remapTriggerLabels(splitCustomEntries(seizure.custom_triggers || "")).join(", "),
           emergencyMed: seizure.emergency_med ? "ja" : "nein",
           emergencyMedName: seizure.emergency_med_name || "",
           emergencyMedDose: "",
@@ -726,12 +764,9 @@ export default function DiaryPage() {
     try {
       setIsSaving(true);
       
-      const [hours, minutes] = seizureData.time.split(":").map(Number);
-      const seizureDateTime = new Date(date);
-      seizureDateTime.setHours(hours, minutes, 0, 0);
-      
       const payload = {
-        date: format(seizureDateTime, "yyyy-MM-dd"),
+        date,
+        time: clockTimeFromApi(seizureData.time) || undefined,
         type: seizureData.type.length > 0 ? seizureData.type : undefined,
         custom_type: seizureData.customType || undefined,
         felt_before: seizureData.feltBefore || undefined,
@@ -877,6 +912,7 @@ export default function DiaryPage() {
   };
 
   const monthNavRef = useRef<HTMLButtonElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
   const handleMonthNavClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const btn = monthNavRef.current;
     if (!btn) return;
@@ -888,102 +924,42 @@ export default function DiaryPage() {
     else setCurrentDate(new Date());
   };
 
-  const handleDayClick = (day: Date) => {
+  const openNewEntryForm = (day: Date) => {
     const dayKey = format(day, "yyyy-MM-dd");
-    const entry = entries[dayKey];
-    
-    // Wenn der Tag Anfälle hat, zeige die Details-Cards
-    if (entry?.hasSeizure && entry?.seizures && entry.seizures.length > 0) {
-      setViewingDate(day);
-    } else {
-      // Sonst öffne das Modal zum Hinzufügen
-      const existingSeizures = entry?.seizures || [];
-      setSelectedDate(day);
-      setEditingSeizureIndex(null); // Neuer Anfall
-      setFormData({
-        type: [],
-        customType: "",
-        multipleSeizures: "nein",
-        time: calculateTimeForMultipleSeizures(day, existingSeizures),
-        timeFrom: calculateTimeForMultipleSeizures(day, existingSeizures),
-        timeTo: calculateTimeForMultipleSeizures(day, existingSeizures),
-        feltBefore: "",
-        feltSymptoms: "",
-        seizureCount: "1",
-        durationMinutes: "",
-        durationSeconds: "",
-        afterEffects: [],
-        customAfterEffects: "",
-        triggers: [],
-        customTriggers: "",
-        emergencyMed: "",
-        emergencyMedName: "",
-        emergencyMedDose: "",
-        video: null,
-      });
-      setViewingDate(null);
-      setIsModalOpen(true);
-    }
-  };
-
-  // Hilfsfunktion: Bestimme ob Einzelfall (1-2) oder Serie (3+)
-  const isSeizureSeries = (seizures: SeizureFormData[]): boolean => {
-    const totalCount = seizures.reduce((sum, s) => sum + parseInt(s.seizureCount || "1", 10), 0);
-    return totalCount >= 3;
-  };
-
-  // Hilfsfunktion: Erstelle Zeitblöcke für Serien
-  const createTimeBlocks = (seizures: SeizureFormData[]) => {
-    const blocks = [
-      { start: "07:00", end: "12:00", label: "07:00 - 12:00" },
-      { start: "12:00", end: "17:00", label: "12:00 - 17:00" },
-      { start: "17:00", end: "22:00", label: "17:00 - 22:00" },
-      { start: "22:00", end: "07:00", label: "22:00 - 07:00" },
-    ];
-
-    return blocks.map(block => {
-      // Finde alle Anfälle in diesem Zeitblock
-      const blockSeizures = seizures.filter(seizure => {
-        if (!seizure.time) return false;
-        const [hours, minutes] = seizure.time.split(':').map(Number);
-        const seizureMinutes = hours * 60 + minutes;
-        
-        if (block.start === "22:00") {
-          // Nachtblock: 22:00 - 07:00 (nächster Tag)
-          const blockStart = 22 * 60; // 22:00
-          const blockEnd = 7 * 60; // 07:00
-          return seizureMinutes >= blockStart || seizureMinutes < blockEnd;
-        } else {
-          const [blockStartH, blockStartM] = block.start.split(':').map(Number);
-          const [blockEndH, blockEndM] = block.end.split(':').map(Number);
-          const blockStartMinutes = blockStartH * 60 + blockStartM;
-          const blockEndMinutes = blockEndH * 60 + blockEndM;
-          return seizureMinutes >= blockStartMinutes && seizureMinutes < blockEndMinutes;
-        }
-      });
-
-      // Sammle alle Anfalltypen
-      const types = new Set<string>();
-      blockSeizures.forEach(s => {
-        const seizureTypes = Array.isArray(s.type) ? s.type : [];
-        seizureTypes.forEach(t => types.add(t));
-        if (s.customType) types.add(s.customType);
-      });
-
-      // Prüfe Notfallmedikament
-      const hasEmergencyMed = blockSeizures.some(s => s.emergencyMed === "yes" || s.emergencyMed === "ja");
-
-      // Anzahl der Anfälle
-      const count = blockSeizures.reduce((sum, s) => sum + parseInt(s.seizureCount || "1", 10), 0);
-
-      return {
-        ...block,
-        seizures: blockSeizures,
-        types: Array.from(types),
-        hasEmergencyMed,
-        count,
-      };
+    const existingSeizures = entries[dayKey]?.seizures || [];
+    setSelectedDate(day);
+    setViewingDate(day);
+    setEditingSeizureIndex(null);
+    setFormData({
+      type: [],
+      customType: "",
+      multipleSeizures: "nein",
+      time: calculateTimeForMultipleSeizures(day, existingSeizures),
+      timeFrom: calculateTimeForMultipleSeizures(day, existingSeizures),
+      timeTo: calculateTimeForMultipleSeizures(day, existingSeizures),
+      feltBefore: "",
+      feltSymptoms: "",
+      seizureCount: "1",
+      durationMinutes: "",
+      durationSeconds: "",
+      afterEffects: [],
+      customAfterEffects: "",
+      triggers: [],
+      customTriggers: "",
+      emergencyMed: "",
+      emergencyMedName: "",
+      emergencyMedDose: "",
+      video: null,
     });
+    setIsModalOpen(true);
+  };
+
+  const handleDayClick = (day: Date) => {
+    setViewingDate(day);
+    requestAnimationFrame(() => {
+      summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    openNewEntryForm(day);
   };
 
   // Funktion zum Löschen eines einzelnen Anfalls
@@ -1084,40 +1060,7 @@ export default function DiaryPage() {
   };
 
   const handleAddNewSeizure = (date: Date) => {
-    const dayKey = format(date, "yyyy-MM-dd");
-    // Verwende einen Callback, um die neuesten entries zu bekommen
-    setEntries((prevEntries) => {
-      const existingEntry = prevEntries[dayKey];
-      const existingSeizures = existingEntry?.seizures || [];
-      
-      setSelectedDate(date);
-      setEditingSeizureIndex(null);
-      setFormData({
-        type: [],
-        customType: "",
-        multipleSeizures: "nein",
-        time: calculateTimeForMultipleSeizures(date, existingSeizures),
-        timeFrom: calculateTimeForMultipleSeizures(date, existingSeizures),
-        timeTo: calculateTimeForMultipleSeizures(date, existingSeizures),
-        feltBefore: "",
-        feltSymptoms: "",
-        seizureCount: "1",
-        durationMinutes: "",
-        durationSeconds: "",
-        afterEffects: [],
-        customAfterEffects: "",
-        triggers: [],
-        customTriggers: "",
-        emergencyMed: "",
-        emergencyMedName: "",
-        emergencyMedDose: "",
-        video: null,
-      });
-      setViewingDate(null);
-      setIsModalOpen(true);
-      
-      return prevEntries; // Keine Änderung, nur um auf State zuzugreifen
-    });
+    openNewEntryForm(date);
   };
 
   const handleEditSeizure = (date: Date, index: number) => {
@@ -1137,44 +1080,9 @@ export default function DiaryPage() {
         triggers: Array.isArray(seizureData.triggers) ? seizureData.triggers : [],
         emergencyMed: seizureData.emergencyMed === "yes" ? "ja" : (seizureData.emergencyMed === "no" ? "nein" : seizureData.emergencyMed || ""),
       });
-      setViewingDate(null);
+      setViewingDate(date);
       setIsModalOpen(true);
     }
-  };
-
-  const handleDeleteDay = async (date: Date) => {
-    const deleteDayKey = format(date, "yyyy-MM-dd");
-    const entry = entries[deleteDayKey];
-    
-    if (!entry?.seizures || entry.seizures.length === 0) {
-      return;
-    }
-    
-    // Lösche alle Anfälle des Tages im Backend
-    const deletePromises = entry.seizures
-      .filter(seizure => seizure.id)
-      .map(seizure => seizureApi.delete(seizure.id!));
-    
-    try {
-      await Promise.all(deletePromises);
-    } catch (error: any) {
-      console.error("Fehler beim Löschen:", error);
-      toastService.show(
-        error.message || "Fehler beim Löschen der Anfälle",
-        "error"
-      );
-      return; // Stoppe, wenn Backend-Löschen fehlschlägt
-    }
-    
-    // Entferne den Tag aus den Einträgen
-    setEntries((prev) => {
-      const updated = { ...prev };
-      delete updated[deleteDayKey];
-      return updated;
-    });
-    
-    // Schließe die Detail-Ansicht
-    setViewingDate(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1327,7 +1235,9 @@ export default function DiaryPage() {
       console.error("Fehler beim Speichern:", error);
     }
 
+    const savedDay = selectedDate;
     handleCloseModal();
+    if (savedDay) setViewingDate(savedDay);
   };
 
   const handleAfterEffectChange = (value: string) => {
@@ -1372,14 +1282,14 @@ export default function DiaryPage() {
 
   return (
     <ProtectedRoute>
-      <div data-form-revision={FORM_REVISION} className="min-h-screen pb-20 xl:pb-0 text-foreground-900" style={{ background: "#F2F6F4" }}>
+      <div data-form-revision={FORM_REVISION} className="min-h-screen pb-20 xl:pb-0 text-foreground-900" style={{ background: "#F8F6F8" }}>
       <div
         className="content-shell mx-auto w-full max-w-4xl px-4 py-[var(--spacing-s)] sm:px-6 sm:py-[var(--spacing-m)] md:py-[var(--spacing-l)] lg:px-8 lg:py-[var(--spacing-xl)]"
         style={{ width: "100%", maxWidth: "56rem" }}
       >
       <div className="flex flex-col gap-[var(--spacing-m)] sm:gap-[var(--spacing-l)] md:gap-[var(--spacing-xl)]">
         <div>
-          <h1 className="text-h4 sm:text-h3 font-semibold leading-tight tracking-tight text-center pt-[var(--spacing-s)] pb-[var(--spacing-2xs)]" style={{ color: "#1E3F34" }}>
+          <h1 className="text-h4 sm:text-h3 font-semibold leading-tight tracking-tight text-center pt-[var(--spacing-s)] pb-[var(--spacing-2xs)]" style={{ color: "#302831" }}>
             Anfallstagebuch
           </h1>
           <div className="mt-[var(--spacing-s)]">
@@ -1393,12 +1303,12 @@ export default function DiaryPage() {
             ref={monthNavRef}
             type="button"
             onClick={handleMonthNavClick}
-            className="flex w-fit max-w-full items-center gap-1 rounded-full bg-[#E7EEEB] px-1 py-[3px] transition hover:bg-[#DDE7E2] focus-visible:outline focus-visible:ring-2 focus-visible:ring-primary-200"
+            className="flex w-fit max-w-full items-center gap-1 rounded-full bg-[#EDE5EC] px-1 py-[3px] transition hover:bg-[#DDDDDD] focus-visible:outline focus-visible:ring-2 focus-visible:ring-primary-200"
             aria-label="Monat wechseln: links vorheriger, Mitte aktueller Monat, rechts nächster"
           >
             <span
               aria-hidden
-              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[#7A9088] hover:text-[#1E3F34] transition-colors"
+              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[#756B75] hover:text-[#302831] transition-colors"
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -1410,13 +1320,13 @@ export default function DiaryPage() {
               </svg>
             </span>
             <span
-              className="min-w-[9rem] px-2 text-center text-[13px] font-medium text-[#1E3F34]"
+              className="min-w-[9rem] px-2 text-center text-[13px] font-medium text-[#302831]"
               aria-hidden
             >
               {format(currentDate, "MMMM yyyy", { locale: de })}
             </span>
             <span
-              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[#7A9088] hover:text-[#1E3F34] transition-colors"
+              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[#756B75] hover:text-[#302831] transition-colors"
               aria-hidden
             >
               <svg
@@ -1457,14 +1367,17 @@ export default function DiaryPage() {
               const dayKey = format(day, "yyyy-MM-dd");
               const entry = entries[dayKey];
               const isCurrentDay = isToday(day);
+              const isSelected = viewingDate ? format(viewingDate, "yyyy-MM-dd") === dayKey : false;
               const hasSeizure = entry?.hasSeizure;
               const hasEmergency = entry?.hasEmergencyMed;
               const hasJournal = journalDays.has(dayKey);
 
-              let cellClass = "bg-transparent text-foreground-700 hover:bg-[#D6EAE2]/50";
+              let cellClass = "bg-transparent text-foreground-700 hover:bg-[#E6EBE2]/50";
 
-              if (isCurrentDay) {
-                cellClass = "bg-[#D6EAE2] text-[#1E3F34] ring-1 ring-[#3E7C67]";
+              if (isSelected) {
+                cellClass = "bg-[#63465E] text-white ring-1 ring-[#63465E]";
+              } else if (isCurrentDay) {
+                cellClass = "bg-[#E6EBE2] text-[#302831] ring-1 ring-[#63465E]";
               }
 
               return (
@@ -1474,7 +1387,7 @@ export default function DiaryPage() {
                   className={`
                     relative aspect-square rounded-xl transition-all duration-200
                     ${cellClass}
-                    hover:ring-1 hover:ring-[#3E7C67]/40
+                    hover:ring-1 hover:ring-[#63465E]/40
                     ${entry || hasJournal ? "font-medium" : "font-normal"}
                   `}
                 >
@@ -1482,9 +1395,9 @@ export default function DiaryPage() {
                     <span className="text-body sm:text-h5">{format(day, "d")}</span>
                     {(hasSeizure || hasEmergency || hasJournal) && (
                       <div className="flex items-center justify-center gap-[3px] mt-[1px]">
-                        {hasSeizure && <span className="block h-[5px] w-[5px] rounded-full bg-[#C45C4A]" />}
-                        {hasEmergency && <span className="block h-[5px] w-[5px] rounded-full bg-[#D4893A]" />}
-                        {hasJournal && <span className="block h-[5px] w-[5px] rounded-full bg-[#7A6A9A]" />}
+                        {hasSeizure && <span className="block h-[5px] w-[5px] rounded-full bg-[#B8323C]" />}
+                        {hasEmergency && <span className="block h-[5px] w-[5px] rounded-full bg-[#A66B13]" />}
+                        {hasJournal && <span className="block h-[5px] w-[5px] rounded-full bg-[#92A58C]" />}
                       </div>
                     )}
                   </div>
@@ -1494,302 +1407,193 @@ export default function DiaryPage() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-[var(--spacing-m)] text-[12px] text-[#7A9088]">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-[var(--spacing-m)] text-[12px] text-[#756B75]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-[6px] w-[6px] rounded-full bg-[#C45C4A]" />
+            <span className="h-[6px] w-[6px] rounded-full bg-[#B8323C]" />
             Anfall
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-[6px] w-[6px] rounded-full bg-[#D4893A]" />
+            <span className="h-[6px] w-[6px] rounded-full bg-[#A66B13]" />
             Notfallmedi
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-[6px] w-[6px] rounded-full bg-[#7A6A9A]" />
+            <span className="h-[6px] w-[6px] rounded-full bg-[#92A58C]" />
             Tagebucheintrag
           </span>
         </div>
 
         <p className="text-body-small text-foreground-600 text-center px-[var(--spacing-m)] mt-[var(--spacing-s)]">
-          {t("Wähle einen Tag aus dem Kalender aus, um Anfälle einzutragen oder bereits erfasste Anfälle anzuzeigen.")}
+          {t("Tippe auf einen Tag, um einen Eintrag zu erstellen – auch wenn an diesem Tag schon etwas steht.")}
         </p>
 
-        {/* Anfall-Details Cards */}
-        {viewingDate && (() => {
-          const dayKey = format(viewingDate, "yyyy-MM-dd");
-          const entry = entries[dayKey];
-          const seizures = entry?.seizures || [];
-          
-          if (seizures.length === 0) return null;
-          
-          const isSeries = isSeizureSeries(seizures);
-          const timeBlocks = isSeries ? createTimeBlocks(seizures) : [];
-          
-          return (
-            <div className="mt-[var(--spacing-l)] space-y-[var(--spacing-m)]">
-              {/* Einzelfall Card */}
-              {!isSeries && (
-                <div className="rounded-2xl bg-white border border-background-200/60 overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-background-200/40 px-[var(--spacing-m)] py-[var(--spacing-s)]">
-                    <h3 className="text-body font-medium text-foreground-900">
-                      Einzelfall — {format(viewingDate, "dd.MM.yyyy", { locale: de })}
-                    </h3>
-                    <div className="flex items-center gap-[var(--spacing-xs)]">
-                      <button
-                        onClick={() => handleAddNewSeizure(viewingDate)}
-                        className="flex items-center gap-[var(--spacing-2xs)] text-body-small font-medium text-primary-600 hover:text-primary-700 transition"
-                        aria-label="Neuer Anfall"
-                      >
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span className="hidden sm:inline">Hinzufügen</span>
-                      </button>
-                      <button
-                        onClick={() => setViewingDate(null)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 transition hover:bg-background-100 hover:text-foreground-700"
-                        aria-label="Schließen"
-                      >
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="p-[var(--spacing-m)] space-y-[var(--spacing-m)]">
-                    {seizures.map((seizure, index) => {
-                      const types = Array.isArray(seizure.type) ? seizure.type : [];
-                      const allTypes = [...types];
-                      if (seizure.customType) allTypes.push(seizure.customType);
-                      
-                      return (
-                        <div
-                          key={index}
-                          className="rounded-xl p-[var(--spacing-s)] border-b border-background-200/40 last:border-b-0"
-                        >
-                          <div className="flex items-start justify-between mb-[var(--spacing-xs)]">
-                            <div className="flex-1">
-                              <div className="mb-[var(--spacing-2xs)]">
-                                <span className="text-body-small text-foreground-400">Zeit: </span>
-                                <span className="text-body-small font-medium text-foreground-900">{seizure.time || "Nicht angegeben"}</span>
-                              </div>
-                              
-                              <div className="mb-[var(--spacing-2xs)]">
-                                <span className="text-body-small text-foreground-400">Anfallstyp: </span>
-                                <div className="flex flex-wrap gap-[var(--spacing-2xs)] mt-[var(--spacing-2xs)]">
-                                  {allTypes.length > 0 ? (
-                                    allTypes.map((type, idx) => (
-                                      <span
-                                        key={idx}
-                                        className="inline-block text-body-small text-foreground-700 bg-primary-50/50 rounded-full px-[var(--spacing-xs)] py-[var(--spacing-3xs)]"
-                                      >
-                                        {type}
-                                      </span>
-                                    ))
-                                  ) : (
-                                    <span className="text-body text-foreground-500">Nicht angegeben</span>
-                                  )}
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <span className="text-body font-medium text-foreground-700">Notfallmedikament: </span>
-                                <span className={`text-body font-medium ${
-                                  seizure.emergencyMed === "yes" || seizure.emergencyMed === "ja"
-                                    ? "text-secondary-600"
-                                    : "text-foreground-600"
-                                }`}>
-                                  {seizure.emergencyMed === "yes" || seizure.emergencyMed === "ja" ? "Ja" : "Nein"}
-                                </span>
-                                {(seizure.emergencyMed === "yes" || seizure.emergencyMed === "ja") && seizure.emergencyMedName && (
-                                  <span className="text-body text-foreground-600 ml-[var(--spacing-2xs)]">
-                                    ({seizure.emergencyMedName})
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            
-                            <div className="flex items-center gap-[var(--spacing-2xs)] ml-[var(--spacing-s)] self-start">
-                              <button
-                                onClick={() => handleEditSeizure(viewingDate, index)}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 hover:text-primary-600 hover:bg-primary-50 transition"
-                                aria-label="Bearbeiten"
-                                title="Bearbeiten"
-                              >
-                                <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                              </button>
-                              <button
-                                onClick={() => handleDeleteSeizure(seizure.id, viewingDate)}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 hover:text-warning-600 hover:bg-warning-50 transition"
-                                aria-label="Löschen"
-                                title="Löschen"
-                              >
-                                <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Anfallsserie Card */}
-              {isSeries && (
-                <div className="rounded-2xl bg-white border border-background-200/60 overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-background-200/40 px-[var(--spacing-m)] py-[var(--spacing-s)]">
-                    <h3 className="text-body font-medium text-foreground-900">
-                      Anfallsserie — {format(viewingDate, "dd.MM.yyyy", { locale: de })}
-                    </h3>
-                    <div className="flex items-center gap-[var(--spacing-xs)]">
-                      <button
-                        onClick={() => handleAddNewSeizure(viewingDate)}
-                        className="flex items-center gap-[var(--spacing-2xs)] text-body-small font-medium text-primary-600 hover:text-primary-700 transition"
-                        aria-label="Neuer Anfall"
-                      >
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span className="hidden sm:inline">Hinzufügen</span>
-                      </button>
-                      <button
-                        onClick={() => handleDeleteDay(viewingDate)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 hover:text-warning-600 hover:bg-warning-50 transition"
-                        aria-label="Tag löschen"
-                        title="Tag löschen"
-                      >
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-                      <button
-                        onClick={() => setViewingDate(null)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 transition hover:bg-background-100 hover:text-foreground-700"
-                        aria-label="Schließen"
-                      >
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="p-[var(--spacing-m)] space-y-[var(--spacing-m)]">
-                    {timeBlocks.map((block, blockIndex) => {
-                      if (block.count === 0) return null;
-                      
-                      return (
-                        <div
-                          key={blockIndex}
-                          className="rounded-xl p-[var(--spacing-s)] border-b border-background-200/40 last:border-b-0"
-                        >
-                          <div className="flex items-start justify-between mb-[var(--spacing-xs)]">
-                            <div className="flex-1">
-                              <div className="mb-[var(--spacing-2xs)]">
-                                <span className="text-body-small text-foreground-400">Zeitblock: </span>
-                                <span className="text-body-small font-medium text-foreground-900">{block.label}</span>
-                              </div>
-                              
-                              <div className="mb-[var(--spacing-2xs)]">
-                                <span className="text-body-small text-foreground-400">Anzahl: </span>
-                                <span className="text-body-small font-medium text-foreground-900">{block.count}</span>
-                              </div>
-                              
-                              <div className="mb-[var(--spacing-2xs)]">
-                                <span className="text-body-small text-foreground-400">Anfallstypen: </span>
-                                <div className="flex flex-wrap gap-[var(--spacing-2xs)] mt-[var(--spacing-2xs)]">
-                                  {block.types.length > 0 ? (
-                                    block.types.map((type, idx) => (
-                                      <span
-                                        key={idx}
-                                        className="inline-block text-body-small text-foreground-700 bg-primary-50/50 rounded-full px-[var(--spacing-xs)] py-[var(--spacing-3xs)]"
-                                      >
-                                        {type}
-                                      </span>
-                                    ))
-                                  ) : (
-                                    <span className="text-body text-foreground-500">Nicht angegeben</span>
-                                  )}
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <span className="text-body font-medium text-foreground-700">Notfallmedikament: </span>
-                                <span className={`text-body font-medium ${
-                                  block.hasEmergencyMed
-                                    ? "text-secondary-600"
-                                    : "text-foreground-600"
-                                }`}>
-                                  {block.hasEmergencyMed ? "Ja" : "Nein"}
-                                </span>
-                              </div>
-                            </div>
-                            
-                            <div className="flex items-center gap-[var(--spacing-2xs)] ml-auto pl-[var(--spacing-s)] self-start flex-shrink-0">
-                              {block.seizures.length > 1 && (
-                                <span className="text-body-small text-foreground-400 whitespace-nowrap">
-                                  {block.seizures.length}×
-                                </span>
-                              )}
-                              <button
-                                onClick={() => {
-                                  if (block.seizures.length > 0 && viewingDate) {
-                                    const firstSeizureIndex = seizures.findIndex(s => s.id === block.seizures[0].id);
-                                    if (firstSeizureIndex !== -1) {
-                                      handleEditSeizure(viewingDate, firstSeizureIndex);
-                                    }
-                                  }
-                                }}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg text-foreground-400 hover:text-primary-600 hover:bg-primary-50 transition"
-                                aria-label="Zeitblock bearbeiten"
-                                title="Bearbeiten"
-                              >
-                                <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
         <div className="mx-auto mt-4 w-fit max-w-full rounded-2xl bg-white px-4 py-3">
-          <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wide text-[#9AADA5]">
+          <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wide text-[#756B75]">
             {format(currentDate, "MMMM yyyy", { locale: de })}
           </h3>
           <div className="flex items-center gap-4">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[15px] font-semibold text-[#C45C4A]">{monthlyStats.totalSeizures}</span>
-              <span className="text-[12px] text-[#7A9088]">Anfälle</span>
+              <span className="text-[15px] font-semibold text-[#B8323C]">{monthlyStats.totalSeizures}</span>
+              <span className="text-[12px] text-[#756B75]">Anfälle</span>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[15px] font-semibold text-[#D4893A]">{monthlyStats.totalEmergencyMeds}</span>
-              <span className="text-[12px] text-[#7A9088]">Notfallmedis</span>
+              <span className="text-[15px] font-semibold text-[#A66B13]">{monthlyStats.totalEmergencyMeds}</span>
+              <span className="text-[12px] text-[#756B75]">Notfallmedis</span>
             </div>
           </div>
           {monthlyStats.emergencyDates.length > 0 && (
             <div className="mt-2 flex flex-wrap items-center gap-1">
-              <span className="text-[11px] text-[#9AADA5]">Verabreicht am</span>
+              <span className="text-[11px] text-[#756B75]">Verabreicht am</span>
               {monthlyStats.emergencyDates.map((date) => (
-                <span key={date} className="text-[11px] text-[#7A9088]">
+                <span key={date} className="text-[11px] text-[#756B75]">
                   {format(new Date(date), "dd.MM.")}
                 </span>
               ))}
             </div>
           )}
         </div>
+
+        {viewingDate && (() => {
+          const dayKey = format(viewingDate, "yyyy-MM-dd");
+          const seizures = entries[dayKey]?.seizures || [];
+          const types = [...new Set(seizures.flatMap((seizure) => {
+            const labels = Array.isArray(seizure.type) ? [...seizure.type] : [];
+            if (seizure.customType) labels.push(seizure.customType);
+            return labels.filter(Boolean);
+          }))];
+          const times = seizures.map((seizure) => seizure.time).filter(Boolean);
+          const emergencyNames = [...new Set(
+            seizures
+              .filter((seizure) => seizure.emergencyMed === "yes" || seizure.emergencyMed === "ja")
+              .map((seizure) => seizure.emergencyMedName)
+              .filter(Boolean)
+          )];
+          const durationLabel = seizures
+            .map((seizure) => {
+              const minutes = parseInt(seizure.durationMinutes || "0", 10);
+              const seconds = parseInt(seizure.durationSeconds || "0", 10);
+              if (!minutes && !seconds) return null;
+              if (minutes && seconds) return `${minutes} Min ${seconds} Sek`;
+              if (minutes) return `${minutes} Min`;
+              return `${seconds} Sek`;
+            })
+            .filter(Boolean)
+            .join(", ");
+          const triggers = [...new Set(seizures.flatMap((seizure) => {
+            const labels = Array.isArray(seizure.triggers) ? [...seizure.triggers] : [];
+            if (seizure.customTriggers) labels.push(seizure.customTriggers);
+            return labels.filter(Boolean);
+          }))];
+
+          return (
+            <div
+              ref={summaryRef}
+              className="mt-[var(--spacing-l)] rounded-2xl bg-white border border-[#DDDDDD] overflow-hidden"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-[#EDE5EC] px-4 py-3">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#756B75]">Zusammenfassung</p>
+                  <h3 className="text-[15px] font-semibold text-[#302831]">
+                    {format(viewingDate, "EEEE, dd.MM.yyyy", { locale: de })}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewingDate(null)}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#756B75] hover:bg-[#EDE5EC] hover:text-[#302831]"
+                  aria-label="Zusammenfassung schliessen"
+                >
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="px-4 py-3 space-y-3">
+                {seizures.length === 0 ? (
+                  <p className="text-[13px] text-[#756B75]">Noch kein Eintrag an diesem Tag.</p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-[11px] text-[#756B75]">Einträge</p>
+                        <p className="text-[15px] font-semibold text-[#302831]">{seizures.length}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] text-[#756B75]">Uhrzeit</p>
+                        <p className="text-[13px] font-medium text-[#302831]">{times.length ? times.join(", ") : "—"}</p>
+                      </div>
+                      <div className="col-span-2">
+                        <p className="text-[11px] text-[#756B75]">Anfallstyp</p>
+                        <p className="text-[13px] font-medium text-[#302831]">{types.length ? types.join(", ") : "—"}</p>
+                      </div>
+                      {durationLabel ? (
+                        <div>
+                          <p className="text-[11px] text-[#756B75]">Dauer</p>
+                          <p className="text-[13px] font-medium text-[#302831]">{durationLabel}</p>
+                        </div>
+                      ) : null}
+                      <div>
+                        <p className="text-[11px] text-[#756B75]">Notfallmedikament</p>
+                        <p className="text-[13px] font-medium text-[#302831]">
+                          {emergencyNames.length > 0 ? `Ja (${emergencyNames.join(", ")})` : "Nein"}
+                        </p>
+                      </div>
+                      {triggers.length > 0 ? (
+                        <div className="col-span-2">
+                          <p className="text-[11px] text-[#756B75]">Auslöser</p>
+                          <p className="text-[13px] font-medium text-[#302831]">{triggers.join(", ")}</p>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <ul className="divide-y divide-[#EDE5EC] rounded-xl border border-[#EDE5EC]">
+                      {seizures.map((seizure, index) => {
+                        const labels = [...(Array.isArray(seizure.type) ? seizure.type : [])];
+                        if (seizure.customType) labels.push(seizure.customType);
+                        return (
+                          <li key={seizure.id ?? index} className="flex items-center justify-between gap-2 px-3 py-2">
+                            <div className="min-w-0">
+                              <p className="text-[13px] font-medium text-[#302831]">
+                                {seizure.time || "Ohne Uhrzeit"}
+                              </p>
+                              <p className="truncate text-[12px] text-[#756B75]">
+                                {labels.length ? labels.join(", ") : "Typ nicht angegeben"}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleEditSeizure(viewingDate, index)}
+                                className="rounded-lg px-2 py-1 text-[12px] font-medium text-[#63465E] hover:bg-[#EDE5EC]"
+                              >
+                                Bearbeiten
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteSeizure(seizure.id, viewingDate)}
+                                className="rounded-lg px-2 py-1 text-[12px] font-medium text-[#B8323C] hover:bg-[#F8E8EA]"
+                              >
+                                Löschen
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleAddNewSeizure(viewingDate)}
+                  className="w-full scroll-mb-24 rounded-full bg-[#63465E] px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#51394D]"
+                >
+                  {seizures.length > 0 ? "Weiteren Eintrag hinzufügen" : "Eintrag hinzufügen"}
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Modal */}
@@ -1798,7 +1602,7 @@ export default function DiaryPage() {
           <div className="modal-container overflow-hidden" style={{ width: "100%", maxWidth: "56rem" }}>
             <div className="overflow-y-auto flex-1">
             <div className="sticky top-0 flex items-center justify-between gap-[var(--spacing-s)] border-b border-background-200/40 bg-white px-[var(--spacing-m)] py-[var(--spacing-s)]">
-              <h2 className="text-h4 font-semibold text-[#1E3F34] flex-1 min-w-0">
+              <h2 className="text-h4 font-semibold text-[#302831] flex-1 min-w-0">
                 Neuer Anfall eintragen
               </h2>
               <button
@@ -1860,7 +1664,7 @@ export default function DiaryPage() {
                       }
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-[13px] text-[#1F352D]">Nein</span>
+                    <span className="text-[13px] text-[#302831]">Nein</span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
                     <input
@@ -1883,7 +1687,7 @@ export default function DiaryPage() {
                       }}
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-[13px] text-[#1F352D]">Ja</span>
+                    <span className="text-[13px] text-[#302831]">Ja</span>
                   </label>
                 </div>
               </div>
@@ -1904,7 +1708,7 @@ export default function DiaryPage() {
                           aria-label="Stunde"
                           className="w-[4.75rem] shrink-0"
                         />
-                        <span className="text-[13px] font-medium text-[#7A9088] shrink-0" aria-hidden="true">
+                        <span className="text-[13px] font-medium text-[#756B75] shrink-0" aria-hidden="true">
                           :
                         </span>
                         <ScrollTimeSelect
@@ -1936,7 +1740,7 @@ export default function DiaryPage() {
                               }))
                             }
                             placeholder="Min"
-                            className="w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            className="w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
                           {formData.durationMinutes && (
                             <button
@@ -1978,7 +1782,7 @@ export default function DiaryPage() {
                               }))
                             }
                             placeholder="Sek"
-                            className="w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            className="w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
                           {formData.durationSeconds && (
                             <button
@@ -2017,7 +1821,7 @@ export default function DiaryPage() {
                       <FormFieldLabel>Zeitraum: von / bis</FormFieldLabel>
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-2">
-                          <span className="text-[13px] text-[#7A9088] shrink-0">Von</span>
+                          <span className="text-[13px] text-[#756B75] shrink-0">Von</span>
                           <ScrollTimeSelect
                             options={hourOptions}
                             value={(formData.timeFrom || "00:00").split(":")[0]}
@@ -2025,10 +1829,10 @@ export default function DiaryPage() {
                             aria-label="Von Stunde"
                             className="w-[4.75rem] shrink-0"
                           />
-                          <span className="text-[13px] text-[#9AADA5] shrink-0">Uhr</span>
+                          <span className="text-[13px] text-[#756B75] shrink-0">Uhr</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[13px] text-[#7A9088] shrink-0">Bis</span>
+                          <span className="text-[13px] text-[#756B75] shrink-0">Bis</span>
                           <ScrollTimeSelect
                             options={hourOptions}
                             value={(formData.timeTo || "00:00").split(":")[0]}
@@ -2036,7 +1840,7 @@ export default function DiaryPage() {
                             aria-label="Bis Stunde"
                             className="w-[4.75rem] shrink-0"
                           />
-                          <span className="text-[13px] text-[#9AADA5] shrink-0">Uhr</span>
+                          <span className="text-[13px] text-[#756B75] shrink-0">Uhr</span>
                         </div>
                       </div>
                     </div>
@@ -2057,7 +1861,7 @@ export default function DiaryPage() {
                                 seizureCount: e.target.value,
                               }))
                             }
-                            className="w-full rounded-full border border-[#DDE7E2] bg-white px-3 py-1.5 text-[13px] text-[#4F6B63] placeholder:text-[#9AADA5] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            className="w-full rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-[13px] text-[#756B75] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             placeholder="Anzahl"
                           />
                           {formData.seizureCount && formData.seizureCount !== "1" && (
@@ -2120,7 +1924,7 @@ export default function DiaryPage() {
                       }
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-[13px] text-[#1F352D]">Ja</span>
+                    <span className="text-[13px] text-[#302831]">Ja</span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
                     <input
@@ -2136,7 +1940,7 @@ export default function DiaryPage() {
                       }
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-[13px] text-[#1F352D]">Nein</span>
+                    <span className="text-[13px] text-[#302831]">Nein</span>
                   </label>
                 </div>
               </div>
@@ -2193,7 +1997,7 @@ export default function DiaryPage() {
                       }
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-[13px] text-[#1F352D]">Ja</span>
+                    <span className="text-[13px] text-[#302831]">Ja</span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-[var(--spacing-2xs)]">
                     <input
@@ -2209,7 +2013,7 @@ export default function DiaryPage() {
                       }
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-[13px] text-[#1F352D]">Nein</span>
+                    <span className="text-[13px] text-[#302831]">Nein</span>
                   </label>
                 </div>
                 {formData.emergencyMed === "ja" && (
@@ -2224,7 +2028,7 @@ export default function DiaryPage() {
                         }))
                       }
                       placeholder="Name des Notfallmedikaments"
-                      className="w-full rounded-xl border border-[#DDE7E2] bg-white px-4 pr-10 py-2.5 text-body text-[#1F352D] placeholder:text-[#6B7C74] focus:border-[#3E7C67] focus:outline-none focus:ring-1 focus:ring-[#3E7C67]/20"
+                      className="w-full rounded-xl border border-[#DDDDDD] bg-white px-4 pr-10 py-2.5 text-body text-[#302831] placeholder:text-[#756B75] focus:border-[#63465E] focus:outline-none focus:ring-1 focus:ring-[#63465E]/20"
                     />
                     {formData.emergencyMedName && (
                       <button
@@ -2256,7 +2060,7 @@ export default function DiaryPage() {
 
               <div className="space-y-[var(--spacing-xs)]" data-testid="video-unavailable">
                 <FormFieldLabel>Video</FormFieldLabel>
-                <p className="rounded-xl border border-[#DDE7E2] bg-[#F7FAF8] px-4 py-3 text-[13px] text-[#7A9088]">
+                <p className="rounded-xl border border-[#DDDDDD] bg-[#F8F6F8] px-4 py-3 text-[13px] text-[#756B75]">
                   Video-Upload ist im Pilot noch nicht verfügbar.
                 </p>
               </div>
@@ -2266,14 +2070,14 @@ export default function DiaryPage() {
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-full border border-[#DDE7E2] bg-white px-4 py-1.5 text-[13px] font-medium text-[#1E3F34] transition hover:bg-[#EEF4F1]"
+                  className="rounded-full border border-[#DDDDDD] bg-white px-4 py-1.5 text-[13px] font-medium text-[#302831] transition hover:bg-[#EDE5EC]"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-full bg-[#3E7C67] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#346B59] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="rounded-full bg-[#63465E] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#51394D] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSaving ? "Wird gespeichert…" : "Speichern"}
                 </button>

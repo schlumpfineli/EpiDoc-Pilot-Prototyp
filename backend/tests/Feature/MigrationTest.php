@@ -79,6 +79,7 @@ class MigrationTest extends TestCase
         $this->assertContains('id', $columns);
         $this->assertContains('user_id', $columns);
         $this->assertContains('date', $columns);
+        $this->assertContains('time', $columns);
         $this->assertContains('type', $columns);
         $this->assertContains('custom_type', $columns);
         $this->assertContains('felt_before', $columns);

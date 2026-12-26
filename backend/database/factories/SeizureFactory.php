@@ -28,6 +28,7 @@ class SeizureFactory extends Factory
         return [
             'user_id' => User::factory(),
             'date' => fake()->dateTimeBetween('-30 days', 'now')->format('Y-m-d'),
+            'time' => fake()->optional()->time('H:i'),
             'type' => [fake()->randomElement(['tonic-clonic', 'absence', 'focal', 'myoclonic'])],
             'custom_type' => null,
             'felt_before' => fake()->optional()->sentence(),

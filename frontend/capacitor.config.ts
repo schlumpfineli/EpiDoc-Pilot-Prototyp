@@ -8,13 +8,15 @@ const config: CapacitorConfig = {
     url: "https://epi-doc-pilot-prototyp.vercel.app",
     hostname: "epi-doc-pilot-prototyp.vercel.app",
     androidScheme: "https",
-    allowNavigation: [
-      "epi-doc-pilot-prototyp.vercel.app",
-      "epidoc-pilot-prototyp-production.up.railway.app",
-    ],
+    allowNavigation: ["epi-doc-pilot-prototyp.vercel.app"],
   },
   android: {
     allowMixedContent: false,
+  },
+  plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
   },
 };
 

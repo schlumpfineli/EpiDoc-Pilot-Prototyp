@@ -37,10 +37,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
   const [passwordVisible, setPasswordVisible] = useState(false);
   const inputType = isPassword ? (passwordVisible ? 'text' : 'password') : type;
 
-  const baseInputClasses = 'text-body rounded-xl border bg-white text-[#1F352D] placeholder:text-[#6B7C74] focus:outline-none focus:ring-1 transition';
+  const baseInputClasses = 'text-body rounded-xl border bg-white text-[#302831] placeholder:text-[#756B75] focus:outline-none focus:ring-1 transition';
   const stateClasses = hasError
     ? 'border-warning-500 focus:border-warning-500 focus:ring-warning-200'
-    : 'border-[#DDE7E2] focus:border-[#3E7C67] focus:ring-[#3E7C67]/20';
+    : 'border-[#DDDDDD] focus:border-[#63465E] focus:ring-[#63465E]/20';
   const sizeClasses = 'px-4 py-2.5';
   const widthClass = fullWidth ? 'w-full' : '';
   const passwordPadding = isPassword ? 'pr-12' : '';
@@ -50,7 +50,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
       {label && (
         <label
           htmlFor={inputId}
-          className="text-body block font-medium text-[#2E4A3F]"
+          className="text-body block font-medium text-[#302831]"
         >
           {label}
           {props.required && <span className="text-foreground-800 ml-1">*</span>}
@@ -72,7 +72,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
         <button
           type="button"
           onClick={() => setPasswordVisible((visible) => !visible)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A7368] hover:text-[#1E3F34]"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#756B75] hover:text-[#302831]"
           aria-label={passwordVisible ? 'Passwort verbergen' : 'Passwort anzeigen'}
         >
           {passwordVisible ? (
@@ -94,7 +94,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
         </p>
       )}
       {helperText && !error && (
-        <p id={`${inputId}-helper`} className="text-body-small text-[#4F6A5F]">
+        <p id={`${inputId}-helper`} className="text-body-small text-[#756B75]">
           {helperText}
         </p>
       )}

@@ -22,7 +22,7 @@ export default function ImpressumPage() {
         {LEGAL_OPERATOR.zipCity}, {LEGAL_OPERATOR.country}
         <br />
         Kontakt:{" "}
-        <a href={`mailto:${LEGAL_OPERATOR.email}`} className="underline underline-offset-2 text-[#2E6F57]">
+        <a href={`mailto:${LEGAL_OPERATOR.email}`} className="underline underline-offset-2 text-[#63465E]">
           {LEGAL_OPERATOR.email}
         </a>
       </p>
