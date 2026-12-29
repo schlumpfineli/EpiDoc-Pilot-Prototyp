@@ -22,7 +22,13 @@ import { seizureApi, befindenApi, Befinden, Seizure } from "@/lib/api";
 import { useBreakpoint } from "@/lib/hooks/useBreakpoint";
 import { toastService } from "@/components/ui";
 import { useRoleText } from "@/lib/hooks/useRoleText";
-import { storedToChartValue } from "@/lib/befindenScales";
+import {
+  formatChartAverage,
+  getScaleHint,
+  getScaleKind,
+  storedToChartValue,
+  type ScaleKind,
+} from "@/lib/befindenScales";
 
 // Vordefinierte Signale aus der Befinden-Seite (Kern + Optional)
 const knownSignals = [
@@ -177,6 +183,7 @@ export default function VerlaufPage() {
 
   // Eigene Symptom-Labels vom Server laden (geräteübergreifend)
   const [customSymptomMap, setCustomSymptomMap] = useState<Map<string, string>>(new Map());
+  const [customScaleMap, setCustomScaleMap] = useState<Map<string, ScaleKind>>(new Map());
 
   useEffect(() => {
     befindenApi.getCustomLabels()
@@ -186,6 +193,19 @@ export default function VerlaufPage() {
         setCustomSymptomMap(map);
       })
       .catch(() => { /* Labels nicht verfügbar */ });
+    try {
+      const stored = localStorage.getItem("customSymptoms");
+      if (stored) {
+        const parsed = JSON.parse(stored) as Array<{ id?: string; scale?: ScaleKind }>;
+        const scaleMap = new Map<string, ScaleKind>();
+        parsed.forEach((item) => {
+          if (item.id && item.scale) scaleMap.set(item.id, item.scale);
+        });
+        setCustomScaleMap(scaleMap);
+      }
+    } catch {
+      /* lokale Skalen nicht verfügbar */
+    }
   }, []);
 
   // Setze Zeitraum zurück, wenn auf Mobile ein nicht verfügbarer Zeitraum ausgewählt ist
@@ -322,7 +342,7 @@ export default function VerlaufPage() {
         if (!dayMap[dateStr]) {
           dayMap[dateStr] = [];
         }
-        dayMap[dateStr].push(storedToChartValue(item.rating, selectedSignal));
+        dayMap[dateStr].push(storedToChartValue(item.rating, selectedSignal, customScaleMap.get(selectedSignal)));
       }
     });
 
@@ -332,7 +352,7 @@ export default function VerlaufPage() {
     });
 
     return result;
-  }, [signalDataInRange]);
+  }, [signalDataInRange, selectedSignal, customScaleMap]);
 
   // Strukturierte Insight-Daten
   type InsightType = "before" | "on" | "none";
@@ -532,12 +552,23 @@ export default function VerlaufPage() {
       return `Für ${label} gibt es in diesem Zeitraum noch keine Einträge.`;
     }
     const avg = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const customScale = customScaleMap.get(selectedSignal);
+    const describe = (value: number) => {
+      const word = formatChartAverage(value, selectedSignal, customScale);
+      if (getScaleKind(selectedSignal, customScale) === "yesno") return word;
+      return `${formatRating(value)} (${word})`;
+    };
+    const yesNo = getScaleKind(selectedSignal, customScale) === "yesno";
     if (onValues.length > 0 && offValues.length > 0) {
-      return `${label} lag an Anfallstagen im Schnitt bei ${formatRating(avg(onValues))}, an anderen Tagen bei ${formatRating(avg(offValues))}.`;
+      return yesNo
+        ? `${label}: an Anfallstagen ${describe(avg(onValues))}, an anderen Tagen ${describe(avg(offValues))}.`
+        : `${label} lag an Anfallstagen im Schnitt bei ${describe(avg(onValues))}, an anderen Tagen bei ${describe(avg(offValues))}.`;
     }
     const allValues = [...onValues, ...offValues];
-    return `${label} lag an den erfassten Tagen im Schnitt bei ${formatRating(avg(allValues))}.`;
-  }, [selectedSignal, availableSignalsInRange, knownSignalMap, customSymptomMap, signalByDay, seizureDaySet]);
+    return yesNo
+      ? `${label} war an den erfassten Tagen ${describe(avg(allValues))}.`
+      : `${label} lag an den erfassten Tagen im Schnitt bei ${describe(avg(allValues))}.`;
+  }, [selectedSignal, availableSignalsInRange, knownSignalMap, customSymptomMap, customScaleMap, signalByDay, seizureDaySet]);
 
   // Hilfsfunktion: Chart-Daten für ein einzelnes Symptom (für PDF-Export aller Symptome)
   const getChartDataForSignal = (symptomId: string) => {
@@ -559,7 +590,7 @@ export default function VerlaufPage() {
       const dateStr = format(parseISO(item.date), "yyyy-MM-dd");
       if (item.rating !== null && item.rating !== undefined) {
         if (!dayMap[dateStr]) dayMap[dateStr] = [];
-        dayMap[dateStr].push(storedToChartValue(item.rating, symptomId));
+        dayMap[dateStr].push(storedToChartValue(item.rating, symptomId, customScaleMap.get(symptomId)));
       }
     });
     const signalByDay: Record<string, number> = {};
@@ -1016,6 +1047,10 @@ export default function VerlaufPage() {
 
   const isMobile = breakpoint === "mobile";
   const selectedSignalLabel = availableSignalsInRange.find((s) => s.id === selectedSignal)?.label;
+  const selectedScaleKind = selectedSignal
+    ? getScaleKind(selectedSignal, customScaleMap.get(selectedSignal))
+    : "complaint";
+  const chartTicks = selectedScaleKind === "yesno" ? [1, 5] : [1, 3, 5];
   const seizureDayCount = seizureDaySet.size;
   const emergencyMedCount = seizuresInRange.filter((seizure) => Boolean(seizure.emergency_med)).length;
   const maxBarCount = Math.max(1, ...seizureBars.map((bar) => bar.count));
@@ -1265,7 +1300,7 @@ export default function VerlaufPage() {
                     <span className="h-2 w-2 rounded-full bg-[#63465E]" />
                     Anfallstag
                   </span>
-                  <span>Skala 1–5</span>
+                  <span>{selectedSignal ? getScaleHint(selectedSignal, customScaleMap.get(selectedSignal)) : "Skala 1–5"}</span>
                 </div>
 
                 {chartPoints.length === 0 ? (
@@ -1280,8 +1315,9 @@ export default function VerlaufPage() {
                       role="img"
                       aria-label={`${selectedSignalLabel} im Vergleich mit Anfallstagen`}
                     >
-                      {[1, 3, 5].map((tick) => {
+                      {chartTicks.map((tick) => {
                         const y = ratingToY(tick);
+                        const tickLabel = selectedScaleKind === "yesno" ? (tick === 5 ? "Ja" : "Nein") : String(tick);
                         return (
                           <g key={tick}>
                             <line
@@ -1293,7 +1329,7 @@ export default function VerlaufPage() {
                               strokeWidth="1"
                             />
                             <text x={CHART_PAD.l - 8} y={y + 4} textAnchor="end" fill="#756B75" fontSize="12">
-                              {tick}
+                              {tickLabel}
                             </text>
                           </g>
                         );

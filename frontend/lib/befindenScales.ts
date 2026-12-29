@@ -71,3 +71,33 @@ export function storedToChartValue(rating: number, symptomId: string, customScal
   if (kind === "yesno") return level === 2 ? 5 : 1;
   return level;
 }
+
+export function getScaleHint(symptomId: string, customScale?: ScaleKind | null): string {
+  const kind = getScaleKind(symptomId, customScale);
+  if (kind === "yesno") {
+    if (symptomId === "medication-adherence") return "Nein = wie geplant eingenommen · Ja = nicht wie geplant";
+    if (symptomId === "menstrual") return "Nein = keine Beschwerden · Ja = Beschwerden";
+    return "Nein oder Ja";
+  }
+  if (kind === "state") {
+    const labels = getScaleLabels(symptomId, customScale);
+    return `1 = ${labels[0]} · 5 = ${labels[4]}`;
+  }
+  return "1 = gar nicht · 5 = sehr stark";
+}
+
+export function formatChartAverage(
+  value: number,
+  symptomId: string,
+  customScale?: ScaleKind | null,
+): string {
+  const kind = getScaleKind(symptomId, customScale);
+  if (kind === "yesno") {
+    if (value < 2.5) return "Nein";
+    if (value > 3.5) return "Ja";
+    return "teils Ja, teils Nein";
+  }
+  const labels = getScaleLabels(symptomId, customScale);
+  const level = Math.min(5, Math.max(1, Math.round(value)));
+  return labels[level - 1] ?? String(level);
+}

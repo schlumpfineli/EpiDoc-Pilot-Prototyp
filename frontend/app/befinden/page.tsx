@@ -11,6 +11,7 @@ import { Calendar } from "@/components/ui/Calendar";
 import { useRoleText } from "@/lib/hooks/useRoleText";
 import {
   formatStoredRating,
+  getScaleHint,
   getScaleKind,
   getScaleLabels,
   levelToStored,
@@ -662,12 +663,12 @@ export default function BefindenPage() {
                     : 'bg-[#EDE5EC] text-[#756B75] hover:bg-[#E6EBE2]/50'
                 }`}
               >
-                {scaleKind !== "yesno" && (
-                  <span className="text-[12px] font-semibold leading-none">{level}</span>
-                )}
-                <span className={`leading-tight ${scaleKind === "yesno" ? "text-[13px] font-medium" : "mt-1 text-[9px]"}`}>
+                <span className={`leading-tight ${scaleKind === "yesno" ? "text-[13px] font-medium" : "text-[11px] font-medium"}`}>
                   {label}
                 </span>
+                {scaleKind !== "yesno" && (
+                  <span className="mt-0.5 text-[10px] leading-none opacity-70">{level}</span>
+                )}
               </button>
             );
           })}
@@ -679,7 +680,7 @@ export default function BefindenPage() {
               {scaleLabels[selectedLevel - 1]}
             </span>
             {scaleKind !== "yesno" && (
-              <p className="text-[12px] text-[#756B75] mt-1">Stufe {selectedLevel} von 5</p>
+              <p className="text-[12px] text-[#756B75] mt-1">{getScaleHint(itemId, getCustomScale(itemId))}</p>
             )}
             <p className="text-[11px] text-[#756B75] mt-2">
               {t("Danke, dass du das festhältst.")}
